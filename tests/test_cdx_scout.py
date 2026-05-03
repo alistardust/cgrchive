@@ -1,0 +1,68 @@
+"""Tests for the CDX scout phase."""
+from pathlib import Path
+
+import responses as resp_mock
+
+from src.cdx_scout import scout, CDX_BASE_URL
+from src.lib.manifest import Manifest, ManifestEntry
+
+
+@resp_mock.activate
+def test_scout_populates_manifest(tmp_path: Path):
+    resp_mock.add(
+        resp_mock.GET, CDX_BASE_URL,
+        json=[
+            ["original", "timestamp", "statuscode", "mimetype"],
+            ["http://www.christianguitar.org/forums/showthread.php?t=1", "20060315", "200", "text/html"],
+            ["http://www.christianguitar.org/forums/forumdisplay.php?f=5", "20060315", "200", "text/html"],
+        ],
+    )
+    manifest = scout(manifest_path=tmp_path / "manifest.json", dry_run=False)
+    assert len(manifest.all_entries()) == 2
+    assert manifest.get("http://www.christianguitar.org/forums/showthread.php?t=1").status == "pending"
+
+
+@resp_mock.activate
+def test_scout_skips_irrelevant_urls(tmp_path: Path):
+    resp_mock.add(
+        resp_mock.GET, CDX_BASE_URL,
+        json=[
+            ["original", "timestamp", "statuscode", "mimetype"],
+            ["http://www.christianguitar.org/forums/member.php?u=123", "20060315", "200", "text/html"],
+            ["http://www.christianguitar.org/forums/showthread.php?t=99", "20060315", "200", "text/html"],
+        ],
+    )
+    manifest = scout(manifest_path=tmp_path / "manifest.json", dry_run=False)
+    assert len(manifest.all_entries()) == 1
+
+
+@resp_mock.activate
+def test_scout_preserves_existing_success_entries(tmp_path: Path):
+    manifest_path = tmp_path / "manifest.json"
+    m = Manifest(path=manifest_path)
+    m.add(ManifestEntry(url="http://www.christianguitar.org/forums/showthread.php?t=1",
+                        timestamp="20060315", status="success"))
+    m.save()
+    resp_mock.add(
+        resp_mock.GET, CDX_BASE_URL,
+        json=[
+            ["original", "timestamp", "statuscode", "mimetype"],
+            ["http://www.christianguitar.org/forums/showthread.php?t=1", "20060315", "200", "text/html"],
+        ],
+    )
+    manifest = scout(manifest_path=manifest_path, dry_run=False)
+    assert manifest.get("http://www.christianguitar.org/forums/showthread.php?t=1").status == "success"
+
+
+@resp_mock.activate
+def test_scout_dry_run_does_not_write(tmp_path: Path):
+    manifest_path = tmp_path / "manifest.json"
+    resp_mock.add(
+        resp_mock.GET, CDX_BASE_URL,
+        json=[
+            ["original", "timestamp", "statuscode", "mimetype"],
+            ["http://www.christianguitar.org/forums/showthread.php?t=1", "20060315", "200", "text/html"],
+        ],
+    )
+    scout(manifest_path=manifest_path, dry_run=True)
+    assert not manifest_path.exists()
