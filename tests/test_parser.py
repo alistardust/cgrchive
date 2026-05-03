@@ -1,0 +1,88 @@
+"""Tests for the parser phase."""
+from pathlib import Path
+
+from src.lib.db import create_schema, get_connection
+from src.lib.manifest import Manifest, ManifestEntry
+from src.parser import parse_all
+
+
+def _write_early_html(path: Path) -> None:
+    path.write_text("""<!DOCTYPE html><html><head>
+<meta name="generator" content="vBulletin 3.0.7">
+<title>Test Thread - CGR Forums</title>
+</head><body>
+<table><tr class="alt1">
+  <td class="alt2"><div id="postmenu_555"><a href="member.php?u=1">testuser</a></div></td>
+  <td class="alt1">
+    <div id="post_message_555">Hello world post body</div>
+    <div class="smallfont">01-01-2006, 12:00 PM</div>
+  </td>
+</tr></table>
+</body></html>""")
+
+
+def test_parse_all_inserts_posts(tmp_path: Path):
+    html_file = tmp_path / "thread.html"
+    _write_early_html(html_file)
+
+    manifest_path = tmp_path / "manifest.json"
+    m = Manifest(path=manifest_path)
+    m.add(ManifestEntry(url="http://www.christianguitar.org/forums/showthread.php?t=555",
+                        timestamp="20060101", status="success", local_path=str(html_file)))
+    m.save()
+
+    db_path = tmp_path / "test.db"
+    parse_all(manifest_path=manifest_path, db_path=db_path)
+
+    with get_connection(db_path) as conn:
+        posts = conn.execute("SELECT * FROM posts").fetchall()
+        users = [r["username"] for r in conn.execute("SELECT * FROM users").fetchall()]
+    assert len(posts) >= 1
+    assert "testuser" in users
+
+
+def test_parse_all_inserts_snapshot(tmp_path: Path):
+    html_file = tmp_path / "thread.html"
+    _write_early_html(html_file)
+
+    manifest_path = tmp_path / "manifest.json"
+    m = Manifest(path=manifest_path)
+    m.add(ManifestEntry(url="http://www.christianguitar.org/forums/showthread.php?t=555",
+                        timestamp="20060101", status="success", local_path=str(html_file)))
+    m.save()
+
+    db_path = tmp_path / "test.db"
+    parse_all(manifest_path=manifest_path, db_path=db_path)
+
+    with get_connection(db_path) as conn:
+        snaps = conn.execute("SELECT * FROM snapshots").fetchall()
+    assert len(snaps) >= 1
+
+
+def test_parse_all_logs_missing_file(tmp_path: Path):
+    manifest_path = tmp_path / "manifest.json"
+    m = Manifest(path=manifest_path)
+    m.add(ManifestEntry(url="http://www.christianguitar.org/forums/showthread.php?t=404",
+                        timestamp="20060101", status="success",
+                        local_path=str(tmp_path / "nonexistent.html")))
+    m.save()
+
+    error_log = tmp_path / "parse_errors.log"
+    parse_all(manifest_path=manifest_path, db_path=tmp_path / "test.db", error_log_path=error_log)
+
+    assert error_log.exists()
+    assert "nonexistent.html" in error_log.read_text()
+
+
+def test_parse_all_skips_non_success(tmp_path: Path):
+    manifest_path = tmp_path / "manifest.json"
+    m = Manifest(path=manifest_path)
+    m.add(ManifestEntry(url="http://cgr.org/t?t=1", timestamp="20060101", status="pending"))
+    m.add(ManifestEntry(url="http://cgr.org/t?t=2", timestamp="20060101", status="failed"))
+    m.save()
+
+    db_path = tmp_path / "test.db"
+    parse_all(manifest_path=manifest_path, db_path=db_path)
+
+    with get_connection(db_path) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM posts").fetchone()[0] == 0
