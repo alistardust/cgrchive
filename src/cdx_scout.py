@@ -50,8 +50,24 @@ def _fetch_cdx_rows(session: requests.Session) -> Iterator[tuple[str, str]]:
         "showResumeKey": "true",
     }
     while True:
-        resp = session.get(CDX_BASE_URL, params=params, timeout=60)
-        resp.raise_for_status()
+        # Retry loop for rate-limit handling
+        for attempt in range(1, 6):
+            try:
+                resp = session.get(CDX_BASE_URL, params=params, timeout=60)
+                if resp.status_code == 429:
+                    wait = 30 * attempt
+                    log.warning("CDX API rate-limited; waiting %ds before retry %d", wait, attempt)
+                    time.sleep(wait)
+                    continue
+                resp.raise_for_status()
+                break
+            except requests.RequestException:
+                if attempt == 5:
+                    raise
+                time.sleep(10 * attempt)
+        else:
+            raise RuntimeError("CDX API rate limit exceeded after 5 attempts")
+
         data = resp.json()
         if not data:
             break
@@ -73,7 +89,7 @@ def _fetch_cdx_rows(session: requests.Session) -> Iterator[tuple[str, str]]:
             params["resumeKey"] = resume_key
         else:
             break
-        time.sleep(1.0)  # be polite between pages
+        time.sleep(2.0)  # be polite between pages
 
 
 def scout(manifest_path: Path = MANIFEST_PATH, dry_run: bool = False) -> Manifest:
