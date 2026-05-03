@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ thread_title }}{% endblock %}
+{% block content %}
+<article data-pagefind-body data-pagefind-filter="subforum:{{ subforum_name }}">
+  <h2>{{ thread_title }}</h2>
+  <p style="color:var(--color-muted)">
+    <a href="{{ root_path }}subforums/{{ subforum_slug }}/index.html">{{ subforum_name }}</a>
+    · {{ posts|length }} posts
+  </p>
+  {% for post in posts %}
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">{{ post.username }}</span></strong>
+      {% if post.posted_at %} · {{ post.posted_at }}{% endif %}
+      {% if post.is_duplicate %} <em style="color:#999">[duplicate snapshot]</em>{% endif %}
+    </div>
+    <div>{{ post.body_html | safe }}</div>
+  </div>
+  {% endfor %}
+</article>
+{% endblock %}

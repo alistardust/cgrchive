@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ subforum_name }}{% endblock %}
+{% block content %}
+<h2>{{ subforum_name }}</h2>
+<p style="color:var(--color-muted)">{{ threads|length }} threads · Page {{ page }} of {{ total_pages }}</p>
+<table style="width:100%;border-collapse:collapse">
+  <thead><tr>
+    <th style="text-align:left;padding:0.4rem">Thread</th>
+    <th style="text-align:right;padding:0.4rem">Posts</th>
+    <th style="text-align:right;padding:0.4rem">First seen</th>
+  </tr></thead>
+  <tbody>
+  {% for t in threads %}
+  <tr style="border-top:1px solid #ddd">
+    <td style="padding:0.4rem">
+      <a href="{{ root_path }}subforums/{{ subforum_slug }}/threads/{{ t.canonical_id }}.html">{{ t.title }}</a>
+    </td>
+    <td style="text-align:right;padding:0.4rem;color:var(--color-muted)">{{ t.post_count }}</td>
+    <td style="text-align:right;padding:0.4rem;color:var(--color-muted)">{{ t.first_seen }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if total_pages > 1 %}
+<div style="margin-top:1rem">
+  {% if page > 1 %}<a href="{{ root_path }}subforums/{{ subforum_slug }}/index-{{ page - 1 }}.html">← Previous</a> {% endif %}
+  {% if page < total_pages %}<a href="{{ root_path }}subforums/{{ subforum_slug }}/index-{{ page + 1 }}.html">Next →</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

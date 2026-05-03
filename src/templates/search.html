@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block head %}
+<link href="{{ root_path }}pagefind/pagefind-ui.css" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<h2>Search the Archive</h2>
+<div id="search"></div>
+<script src="{{ root_path }}pagefind/pagefind-ui.js"></script>
+<script>
+  new PagefindUI({
+    element: "#search",
+    showImages: false,
+    filters: { subforum: "Subforum" }
+  });
+</script>
+{% endblock %}
