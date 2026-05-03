@@ -1,0 +1,7 @@
+{
+  "thread_title_contains": "MoveableType Post",
+  "post_count": 1,
+  "posts": [
+    {"username": "dave_forums", "body_text_contains": "A comment on this entry", "posted_at": "March 15, 2005 10:00 AM"}
+  ]
+}
