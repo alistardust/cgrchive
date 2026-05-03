@@ -149,7 +149,7 @@ extractor function. The parser is a dispatcher — adding support for a new
 layout means adding one new extractor, not modifying existing ones.
 
 Duplicate detection runs on a hash of
-`(thread_title, subforum_name, post_author, body_text_trimmed)`. Matches are
+`(thread_title, subforum_name, post_author, body_text_whitespace_normalized)`. Matches are
 marked as duplicates in the DB and excluded from site generation, but never
 deleted. Where two snapshots contain genuinely different versions of the same
 post (pre/post hack), both are retained and flagged on the thread page.
@@ -176,9 +176,11 @@ Each thread page carries `data-pagefind-filter="subforum:<Name>"` so Pagefind
 can filter search results by subforum without a backend. Priority subforums
 are pinned to the top of the landing page.
 
-A config flag at generation time selects the output target:
-- `--target github-pages` → writes to `docs/`
-- `--target local` → writes to `data/site/`, served with `python -m http.server`
+The generator always writes to `/data/cgr-archive/site/` (accessible as `data/site/`
+via the repo symlink, and as `docs/` for GitHub Pages). A flag at generation time
+controls how internal links are constructed:
+- `--target github-pages` → root-relative paths (`/subforums/...`)
+- `--target local` → relative paths (`../subforums/...`), serve with `python -m http.server`
 
 ---
 
