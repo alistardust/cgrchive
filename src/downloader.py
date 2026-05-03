@@ -20,6 +20,7 @@ FAILED_LOG_PATH = Path("/data/cgr-archive/failed_urls.log")
 MAX_RETRIES = 3
 BACKOFF_BASE = 2.0  # seconds; doubles each retry
 RATE_LIMIT_DELAY = 0.5  # seconds between requests per worker
+SAVE_INTERVAL = 50  # persist manifest to disk every N completions
 
 log = logging.getLogger(__name__)
 console = Console()
@@ -36,6 +37,12 @@ def _fetch_one(entry: ManifestEntry, raw_dir: Path, session: requests.Session) -
     """Fetch a single snapshot, retrying on transient errors."""
     wayback_url = f"http://web.archive.org/web/{entry.timestamp}/{entry.url}"
     local_path = _local_path_for(wayback_url, raw_dir)
+
+    # Resume: if file already on disk from a previous interrupted run, mark success
+    if local_path.exists() and local_path.stat().st_size > 0:
+        entry.status = "success"
+        entry.local_path = str(local_path)
+        return entry
 
     for attempt in range(1, MAX_RETRIES + 1):
         try:
@@ -88,8 +95,13 @@ def download_pending(
 
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         futures = {executor.submit(_fetch_one, e, raw_dir, session): e for e in pending}
+        completed = 0
         for future in track(as_completed(futures), description="Downloading...", total=len(futures)):
             manifest.add(future.result())
+            completed += 1
+            if completed % SAVE_INTERVAL == 0:
+                manifest.save()
+                log.info("Checkpoint: saved manifest at %d completed", completed)
 
     manifest.save()
 
