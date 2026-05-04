@@ -90,8 +90,8 @@ When reading rows from the CDX API response, apply `html.unescape()` to each URL
 ```python
 import html as html_lib
 
-# When processing CDX rows:
-url = html_lib.unescape(row[field_index])
+# CDX rows are [original_url, timestamp, statuscode, mimetype] — URL is row[0]
+url = html_lib.unescape(row[0])
 ```
 
 **Rationale:** The CDX API returns HTML-encoded URLs (e.g., `showthread.php?t=1234&amp;page=2`). The downloader uses these manifest URLs as-is when constructing Wayback Machine request URLs. In practice, the Wayback Machine URL-decodes query strings before resolving, so the existing 8,736 downloaded files are correct — no remediation of the current manifest or downloaded content is needed. However, storing `&amp;`-encoded URLs causes incorrect deduplication (the same logical URL appears as two distinct strings) and produces confusing entries in the DB. The fix ensures clean URLs for all future CDX runs.
@@ -135,7 +135,7 @@ A `ProcessPoolExecutor` pool (default: `os.cpu_count()` workers, overridable via
 2. Reads the HTML file from disk
 3. Calls `extract_page(html, url)` → returns `(ManifestEntry, ExtractedPage, platform_hint)`
 
-Workers return small picklable results (dataclasses only — no BeautifulSoup objects). `ManifestEntry` and `ExtractedPage` are pre-existing dataclasses from `src/lib/manifest.py` and `src/lib/models.py` respectively; no new types are introduced. `platform_hint` is a string (e.g., `"vbulletin_early"`) already produced by the pre-existing `extract_page()` dispatcher and stored in the `snapshots` table by existing insert logic.
+Workers return small picklable results (dataclasses only — no BeautifulSoup objects). `ManifestEntry` and `ExtractedPage` are pre-existing dataclasses from `src/lib/manifest.py` and `src/lib/models.py` respectively; no new types are introduced. `platform_hint` is a string (e.g., `"vbulletin_early"`) already produced by the pre-existing `extract_page(html: str, source_url: str) -> tuple[ExtractedPage, str]` dispatcher in `src/lib/extractors/__init__.py`; the return type is confirmed picklable and the signature is unchanged. The `platform_hint` string is stored in the `snapshots` table by the existing `insert_snapshot()` call.
 
 #### Stage 2: Insert (serial)
 
@@ -179,7 +179,7 @@ python src/parser.py --incremental
 
 ## Error Handling
 
-- Workers catch all exceptions per file and return a sentinel result; the main thread logs errors to `parse_errors.log`
+- Workers catch all exceptions per file and return a sentinel result; the main thread logs errors to `/data/cgr-archive/parse_errors.log` (same path used by the existing serial parser)
 - Batch commits ensure partial progress is preserved on crash
 - `--incremental` uses a read-only preflight query — safe to run concurrently with an in-progress download
 
@@ -190,7 +190,7 @@ python src/parser.py --incremental
 - **`vbulletin_early` unit test:** Update title fixture to assert `<title>`-based extraction
 - **Parser unit test:** Add test that a page with zero posts is skipped
 - **Parser unit test:** Add test that `--incremental` skips already-present URLs
-- **Integration test:** Verify end-to-end output with parallel parser (result should match serial parser output)
+- **Integration test:** Verify end-to-end output with parallel parser (run with `--workers 4`; result must match a serial baseline produced by `--workers 1`)
 
 No new testing frameworks introduced; all existing `pytest` patterns apply.
 
