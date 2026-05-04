@@ -148,3 +148,40 @@ def test_parse_all_skips_forumdisplay_url(tmp_path: Path):
     counts = parse_all(manifest_path=manifest_path, db_path=tmp_path / "test.db")
     assert counts["skipped"] == 1
     assert counts["processed"] == 0
+
+
+def test_parse_all_parallel_matches_serial(tmp_path: Path):
+    """parse_all with workers=2 should produce identical post counts as workers=1."""
+    for i in range(1, 4):
+        f = tmp_path / f"thread{i}.html"
+        f.write_text(f"""<!DOCTYPE html><html><head>
+<meta name="generator" content="vBulletin 3.0.7">
+<title>Thread {i} - CGR Community</title>
+</head><body>
+<table>
+  <tr><td><div id="postmenu_{i}00"><a href="member.php?u={i}">user{i}</a></div></td>
+      <td><div id="post_message_{i}00">body for thread {i}</div></td></tr>
+</table>
+</body></html>""")
+
+    manifest_path = tmp_path / "manifest.json"
+    m = Manifest(path=manifest_path)
+    for i in range(1, 4):
+        m.add(ManifestEntry(
+            url=f"http://www.christianguitar.org/forums/showthread.php?t={i}",
+            timestamp="20060101", status="success",
+            local_path=str(tmp_path / f"thread{i}.html"),
+        ))
+    m.save()
+
+    db_serial = tmp_path / "serial.db"
+    counts_serial = parse_all(manifest_path=manifest_path, db_path=db_serial, workers=1)
+
+    db_parallel = tmp_path / "parallel.db"
+    counts_parallel = parse_all(manifest_path=manifest_path, db_path=db_parallel, workers=2)
+
+    assert counts_serial["processed"] == counts_parallel["processed"] == 3
+
+    with get_connection(db_serial) as s, get_connection(db_parallel) as p:
+        assert (s.execute("SELECT COUNT(*) FROM posts").fetchone()[0] ==
+                p.execute("SELECT COUNT(*) FROM posts").fetchone()[0])

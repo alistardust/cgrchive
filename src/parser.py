@@ -3,7 +3,11 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import os
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Iterator
 
 import click
 from rich.console import Console
@@ -15,6 +19,7 @@ from src.lib.db import (
 )
 from src.lib.extractors import extract_page
 from src.lib.manifest import Manifest
+from src.lib.models import ExtractedPage
 
 MANIFEST_PATH = Path("/data/cgr-archive/manifest.json")
 DB_PATH = Path("/data/cgr-archive/cgr.db")
@@ -28,6 +33,53 @@ _SKIP_URL_PATTERNS: tuple[str, ...] = (
 
 log = logging.getLogger(__name__)
 console = Console()
+
+
+@dataclass
+class _ParseResult:
+    local_path: str
+    url: str
+    timestamp: str
+    page: ExtractedPage
+    platform_hint: str
+
+
+@dataclass
+class _ParseError:
+    local_path: str
+    url: str
+    timestamp: str
+    error: str
+
+
+def _parse_worker(args: tuple[str, str, str]) -> "_ParseResult | _ParseError":
+    """Read HTML from disk and extract page data.
+
+    Must be a module-level function to be picklable for ProcessPoolExecutor.
+    Args:
+        args: (local_path, url, timestamp) — all plain strings for picklability.
+    """
+    local_path, url, timestamp = args
+    try:
+        html = Path(local_path).read_text(encoding="utf-8", errors="replace")
+        page, platform_hint = extract_page(html, source_url=url)
+        return _ParseResult(
+            local_path=local_path, url=url, timestamp=timestamp,
+            page=page, platform_hint=platform_hint,
+        )
+    except Exception as exc:  # noqa: BLE001
+        return _ParseError(local_path=local_path, url=url, timestamp=timestamp, error=str(exc))
+
+
+def _iter_results(
+    args: list[tuple[str, str, str]], workers: int
+) -> "Iterator[_ParseResult | _ParseError]":
+    """Dispatch parse jobs serially (workers=1) or via ProcessPoolExecutor (workers>1)."""
+    if workers <= 1:
+        yield from map(_parse_worker, args)
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            yield from pool.map(_parse_worker, args, chunksize=5)
 
 
 def parse_all(
@@ -53,52 +105,55 @@ def parse_all(
     ]
     counts["skipped"] += pre_filter_count - len(entries)
 
+    args = [(e.local_path, e.url, e.timestamp) for e in entries]
+
     db_path.parent.mkdir(parents=True, exist_ok=True)
     with get_connection(db_path) as conn:
         create_schema(conn)
+        commit_counter = 0
 
-        for entry in track(entries, description="Parsing...", console=console):
-            local_path = Path(entry.local_path)
-            try:
-                html = local_path.read_text(encoding="utf-8", errors="replace")
-            except OSError as exc:
-                errors.append(f"{entry.local_path}: {exc}")
+        for result in track(
+            _iter_results(args, workers),
+            description=f"Parsing ({workers} worker{'s' if workers != 1 else ''})...",
+            total=len(args),
+            console=console,
+        ):
+            if isinstance(result, _ParseError):
+                errors.append(f"{result.local_path}: {result.error}")
                 counts["errors"] += 1
                 continue
 
-            try:
-                page, platform_hint = extract_page(html, source_url=entry.url)
-            except Exception as exc:  # noqa: BLE001
-                errors.append(f"{entry.local_path}: extraction failed: {exc}")
-                counts["errors"] += 1
-                continue
-
+            page = result.page
             if not page.posts:
                 counts["skipped"] += 1
                 continue
 
             snap_id = insert_snapshot(
                 conn,
-                wayback_url=f"http://web.archive.org/web/{entry.timestamp}/{entry.url}",
-                original_url=entry.url,
-                crawl_timestamp=entry.timestamp,
-                platform_hint=platform_hint,
+                wayback_url=f"http://web.archive.org/web/{result.timestamp}/{result.url}",
+                original_url=result.url,
+                crawl_timestamp=result.timestamp,
+                platform_hint=result.platform_hint,
             )
-
             # Placeholder canonical_id from URL hash; deduplicator reconciles in Phase 3
-            canon_id = int(hashlib.md5(entry.url.encode()).hexdigest()[:8], 16)  # noqa: S324
+            canon_id = int(hashlib.md5(result.url.encode()).hexdigest()[:8], 16)  # noqa: S324
             thread_id = insert_thread(
                 conn, canonical_id=canon_id, title=page.thread_title,
-                subforum_id=None, first_seen=entry.timestamp, last_seen=entry.timestamp,
+                subforum_id=None, first_seen=result.timestamp, last_seen=result.timestamp,
             )
-
             for post in page.posts:
                 user_id = insert_user(conn, post.username)
-                insert_post(conn, thread_id=thread_id, user_id=user_id,
-                            body_html=post.body_html, body_text=post.body_text,
-                            posted_at=post.posted_at, snapshot_id=snap_id)
+                insert_post(
+                    conn, thread_id=thread_id, user_id=user_id,
+                    body_html=post.body_html, body_text=post.body_text,
+                    posted_at=post.posted_at, snapshot_id=snap_id,
+                )
 
             counts["processed"] += 1
+            commit_counter += 1
+            if commit_counter % COMMIT_INTERVAL == 0:
+                conn.commit()
+                log.info("Checkpoint commit at %d processed", commit_counter)
 
     if errors:
         error_log_path.parent.mkdir(parents=True, exist_ok=True)
