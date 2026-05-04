@@ -34,13 +34,16 @@ def main(manifest: Path) -> None:
     data = json.loads(manifest.read_text(encoding="utf-8"))
     changed = 0
     for entry in data.values():
-        original = entry["url"]
+        original = entry.get("url", "")
+        if not original:
+            continue
         fixed = html_lib.unescape(original)
         if fixed != original:
             entry["url"] = fixed
             changed += 1
 
-    manifest.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    if changed:
+        manifest.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
     click.echo(f"Fixed {changed} URLs ({len(data) - changed} already clean) in {manifest}")
 
 
