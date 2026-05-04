@@ -86,3 +86,30 @@ def test_parse_all_skips_non_success(tmp_path: Path):
 
     with get_connection(db_path) as conn:
         assert conn.execute("SELECT COUNT(*) FROM posts").fetchone()[0] == 0
+
+
+def test_parse_all_skips_zero_post_page(tmp_path: Path):
+    """Pages with a title but no extractable posts (login walls) must be skipped."""
+    html_file = tmp_path / "loginwall.html"
+    html_file.write_text("""<!DOCTYPE html><html><head>
+<meta name="generator" content="vBulletin 3.0.7">
+<title>CGR Community</title>
+</head><body>
+<form id="login"><input name="username"/><input name="password"/></form>
+</body></html>""")
+
+    manifest_path = tmp_path / "manifest.json"
+    m = Manifest(path=manifest_path)
+    m.add(ManifestEntry(
+        url="http://www.christianguitar.org/forums/showthread.php?t=1",
+        timestamp="20060101", status="success", local_path=str(html_file),
+    ))
+    m.save()
+
+    db_path = tmp_path / "test.db"
+    counts = parse_all(manifest_path=manifest_path, db_path=db_path)
+
+    assert counts["skipped"] == 1
+    assert counts["processed"] == 0
+    with get_connection(db_path) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM threads").fetchone()[0] == 0

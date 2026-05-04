@@ -59,7 +59,7 @@ def parse_all(
                 counts["errors"] += 1
                 continue
 
-            if not page.thread_title and not page.posts:
+            if not page.posts:
                 counts["skipped"] += 1
                 continue
 
