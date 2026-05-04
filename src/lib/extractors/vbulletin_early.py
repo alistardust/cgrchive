@@ -19,12 +19,7 @@ def extract(html: str, source_url: str) -> ExtractedPage:
     """Extract thread data from a vBulletin early HTML page."""
     soup = BeautifulSoup(html, "lxml")
 
-    title = ""
-    thead = soup.find(class_="thead")
-    if thead:
-        title = _text(thead)
-    if not title:
-        title = _text(soup.find("title"))
+    title = _text(soup.find("title")).split(" - ")[0].strip()
 
     posts: list[ExtractedPost] = []
     for postmenu in soup.find_all("div", id=_POSTMENU_RE):
