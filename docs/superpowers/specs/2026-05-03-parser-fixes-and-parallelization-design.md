@@ -94,9 +94,9 @@ import html as html_lib
 url = html_lib.unescape(row[field_index])
 ```
 
-**Rationale:** The CDX API returns HTML-encoded URLs (e.g., `showthread.php?t=1234&amp;page=2`). Without unescaping, Wayback Machine requests are constructed with literal `&amp;` in the query string, which may cause incorrect page resolution and prevents correct deduplication by URL.
+**Rationale:** The CDX API returns HTML-encoded URLs (e.g., `showthread.php?t=1234&amp;page=2`). The downloader uses these manifest URLs as-is when constructing Wayback Machine request URLs. In practice, the Wayback Machine URL-decodes query strings before resolving, so the existing 8,736 downloaded files are correct — no remediation of the current manifest or downloaded content is needed. However, storing `&amp;`-encoded URLs causes incorrect deduplication (the same logical URL appears as two distinct strings) and produces confusing entries in the DB. The fix ensures clean URLs for all future CDX runs.
 
-**Scope:** Only affects future CDX runs (new time periods). The existing manifest is not retroactively updated, but the downloader's constructed Wayback URLs are unaffected since the manifest URLs are used as-is in URL construction.
+**Scope:** Only affects future CDX runs (new time periods). The existing 2005–2007 manifest is **not retroactively updated** and the already-downloaded files are considered correct.
 
 ---
 
@@ -135,7 +135,7 @@ A `ProcessPoolExecutor` pool (default: `os.cpu_count()` workers, overridable via
 2. Reads the HTML file from disk
 3. Calls `extract_page(html, url)` → returns `(ManifestEntry, ExtractedPage, platform_hint)`
 
-Workers return small picklable results (dataclasses only — no BeautifulSoup objects).
+Workers return small picklable results (dataclasses only — no BeautifulSoup objects). `ManifestEntry` and `ExtractedPage` are pre-existing dataclasses from `src/lib/manifest.py` and `src/lib/models.py` respectively; no new types are introduced. `platform_hint` is a string (e.g., `"vbulletin_early"`) already produced by the pre-existing `extract_page()` dispatcher and stored in the `snapshots` table by existing insert logic.
 
 #### Stage 2: Insert (serial)
 
