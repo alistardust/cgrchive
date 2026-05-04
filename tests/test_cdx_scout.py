@@ -85,3 +85,25 @@ def test_scout_unescapes_amp_in_urls(tmp_path: Path):
     assert len(entries) == 1
     assert "&amp;" not in entries[0].url
     assert "&page=2" in entries[0].url
+
+
+@resp_mock.activate
+def test_scout_passes_date_range_to_api(tmp_path: Path):
+    """scout() should forward date_from/date_to to the CDX API request params."""
+    captured = {}
+
+    def cdx_callback(request):
+        import urllib.parse
+        params = urllib.parse.parse_qs(urllib.parse.urlparse(request.url).query)
+        captured["from"] = params.get("from", [None])[0]
+        captured["to"] = params.get("to", [None])[0]
+        return (200, {}, json.dumps([
+            ["original", "timestamp", "statuscode", "mimetype"],
+            ["http://www.christianguitar.org/forums/showthread.php?t=1",
+             "20080501", "200", "text/html"],
+        ]))
+
+    resp_mock.add_callback(resp_mock.GET, CDX_BASE_URL, cdx_callback)
+    scout(manifest_path=tmp_path / "manifest.json", date_from="20080101", date_to="20091231")
+    assert captured["from"] == "20080101"
+    assert captured["to"] == "20091231"

@@ -37,13 +37,15 @@ def _is_relevant(url: str) -> bool:
     return any(p in lower for p in _KEEP_PATTERNS)
 
 
-def _fetch_cdx_rows(session: requests.Session) -> Iterator[tuple[str, str]]:
+def _fetch_cdx_rows(
+    session: requests.Session, date_from: str, date_to: str
+) -> Iterator[tuple[str, str]]:
     """Yield (original_url, timestamp) pairs from the CDX API with pagination."""
     params: dict = {
         "url": FORUM_URL,
         "output": "json",
-        "from": DATE_FROM,
-        "to": DATE_TO,
+        "from": date_from,
+        "to": date_to,
         "fl": "original,timestamp,statuscode,mimetype",
         "collapse": "digest",
         "statuscode": "200",
@@ -93,12 +95,19 @@ def _fetch_cdx_rows(session: requests.Session) -> Iterator[tuple[str, str]]:
         time.sleep(2.0)  # be polite between pages
 
 
-def scout(manifest_path: Path = MANIFEST_PATH, dry_run: bool = False) -> Manifest:
+def scout(
+    manifest_path: Path = MANIFEST_PATH,
+    dry_run: bool = False,
+    date_from: str = DATE_FROM,
+    date_to: str = DATE_TO,
+) -> Manifest:
     """Query CDX API and populate the manifest with pending URLs.
 
     Args:
         manifest_path: Path to write/read the manifest JSON.
         dry_run: If True, do not write the manifest to disk.
+        date_from: CDX from date (YYYYMMDD format).
+        date_to: CDX to date (YYYYMMDD format).
 
     Returns:
         Populated Manifest instance.
@@ -109,7 +118,7 @@ def scout(manifest_path: Path = MANIFEST_PATH, dry_run: bool = False) -> Manifes
 
     added = skipped_irrelevant = skipped_existing = 0
 
-    for original_url, timestamp in _fetch_cdx_rows(session):
+    for original_url, timestamp in _fetch_cdx_rows(session, date_from=date_from, date_to=date_to):
         if not _is_relevant(original_url):
             skipped_irrelevant += 1
             continue
@@ -134,10 +143,14 @@ def scout(manifest_path: Path = MANIFEST_PATH, dry_run: bool = False) -> Manifes
 @click.option("--manifest", type=click.Path(path_type=Path), default=MANIFEST_PATH,
               show_default=True, help="Path to manifest JSON")
 @click.option("--dry-run", is_flag=True, default=False, help="Do not write manifest to disk")
-def main(manifest: Path, dry_run: bool) -> None:
+@click.option("--from-date", "date_from", default=DATE_FROM, show_default=True,
+              help="CDX from date (YYYYMMDD)")
+@click.option("--to-date", "date_to", default=DATE_TO, show_default=True,
+              help="CDX to date (YYYYMMDD)")
+def main(manifest: Path, dry_run: bool, date_from: str, date_to: str) -> None:
     """Phase 0: Build a URL manifest from the Wayback Machine CDX API."""
     logging.basicConfig(level=logging.INFO)
-    scout(manifest_path=manifest, dry_run=dry_run)
+    scout(manifest_path=manifest, dry_run=dry_run, date_from=date_from, date_to=date_to)
 
 
 if __name__ == "__main__":
