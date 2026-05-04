@@ -1,4 +1,4 @@
-# Parser Fixes and Parallelization Design
+# Parser Fixes, Parallelization, and CDX Improvements Design
 
 **Date:** 2026-05-03  
 **Status:** Approved  
@@ -8,14 +8,14 @@
 
 ## Problem Statement
 
-After the first live run of the CGRchive pipeline against 2005–2007 Wayback Machine archives, three data quality bugs and one performance bottleneck were identified:
+After the first live run of the CGRchive pipeline against 2005–2007 Wayback Machine archives, three data quality bugs, one performance bottleneck, and two usability gaps were identified:
 
 1. **Wrong thread titles** — `vbulletin_early.py` extracts titles from `class_="thead"` elements, which contain date strings rather than thread titles.
 2. **Login-wall junk stored** — The parser's skip condition (`if not page.thread_title and not page.posts`) does not filter pages that have a non-empty title ("CGR Community") but zero posts. Of ~8,736 parsed files, ~5,937 are useless login-wall redirects.
-3. **HTML-encoded URLs** — The CDX API returns `&amp;` in URLs. These are stored as-is in the manifest, producing malformed Wayback Machine request URLs.
+3. **HTML-encoded URLs** — The CDX API returns `&amp;` in URLs. These are stored as-is in the manifest. While the Wayback Machine resolves them correctly for downloading, they cause incorrect deduplication (same logical URL appears as two distinct strings) and would produce malformed `href` attributes in the generated static site.
 4. **Parser performance** — BeautifulSoup parsing is CPU-bound and runs single-threaded. With ~32,000 files to process, this is unnecessarily slow.
-
-Additionally, the CDX scout targets all forum URL types (`/forums/*`), causing it to schedule downloads of index pages, member profiles, search results, and other non-thread content that will never yield useful data.
+5. **Hardcoded CDX date range** — `DATE_FROM` and `DATE_TO` are module-level constants in `cdx_scout.py`, making it impossible to run the scout for new time periods without editing source code.
+6. **CDX targets all URL types** — The CDX scout captures index pages, member profiles, search results, and other non-thread pages (~92% of results), wasting download bandwidth and storage.
 
 ---
 
@@ -25,9 +25,10 @@ Changes are limited to:
 - `src/lib/extractors/vbulletin_early.py`
 - `src/parser.py`
 - `src/cdx_scout.py`
+- `scripts/fix_manifest_urls.py` (one-time migration)
 - Corresponding test fixtures/cases
 
-The downloader, deduplicator, generator, and all other pipeline stages are **out of scope**.
+The downloader already runs in parallel via `ThreadPoolExecutor(max_workers=3)` with a `--workers N` CLI flag — no changes needed there. The deduplicator, generator, and all other post-parse pipeline stages are not broken and require no changes.
 
 ---
 
@@ -191,6 +192,57 @@ python src/parser.py --incremental
 - **Parser unit test:** Add test that a page with zero posts is skipped
 - **Parser unit test:** Add test that `--incremental` skips already-present URLs
 - **Integration test:** Verify end-to-end output with parallel parser (run with `--workers 4`; result must match a serial baseline produced by `--workers 1`)
+- **Fix 6 migration:** No automated test needed — it's a one-time idempotent script; verify manually by inspecting one manifest entry before/after
+- **Fix 7 CDX args:** Add unit test that `scout()` passes `date_from`/`date_to` parameters through to the CDX API request params
+
+---
+
+### Fix 6 — Retroactive Manifest URL-Unescaping
+
+**File:** `scripts/fix_manifest_urls.py` (new one-time migration script)
+
+Load the existing manifest JSON, apply `html.unescape()` to the `url` field of every entry, and write it back to disk. Run once against `/data/cgr-archive/manifest.json` before the next CDX run or re-parse.
+
+```python
+import html as html_lib
+import json
+from pathlib import Path
+
+manifest_path = Path("/data/cgr-archive/manifest.json")
+data = json.loads(manifest_path.read_text())
+for key, entry in data.items():
+    entry["url"] = html_lib.unescape(entry["url"])
+manifest_path.write_text(json.dumps(data, indent=2))
+```
+
+This is a safe idempotent operation — `html.unescape()` on an already-clean URL is a no-op. The already-downloaded HTML files on disk are unaffected (their content is correct; only the metadata URL string in the manifest needs fixing).
+
+**Why this matters for the generator:** When the static site is built, thread pages will have `<a href="...?t=123&amp;page=2">` — browsers treat `&amp;` in `href` as the literal text `&amp;` rather than `&`, producing broken links. Fixing the manifest now ensures clean URLs flow through to the DB and generator.
+
+---
+
+### Fix 7 — CDX Scout Date Range CLI Arguments
+
+**File:** `src/cdx_scout.py`
+
+Replace hardcoded `DATE_FROM` and `DATE_TO` module constants with CLI arguments that default to the current 2005–2007 range:
+
+```python
+@click.command()
+@click.option("--from-date", default="20050101", show_default=True, help="CDX from date (YYYYMMDD)")
+@click.option("--to-date", default="20071231", show_default=True, help="CDX to date (YYYYMMDD)")
+@click.option("--manifest", ...)
+def main(from_date: str, to_date: str, manifest: Path, ...) -> None:
+    scout(manifest_path=manifest, date_from=from_date, date_to=to_date, ...)
+```
+
+The `scout()` function receives `date_from` and `date_to` as parameters. The module-level constants become the CLI defaults only. This enables incremental expansion of the archive without editing source:
+
+```
+python src/cdx_scout.py --from-date 20080101 --to-date 20091231
+```
+
+**No change to manifest merging logic** — the manifest file is append-friendly; re-running the scout with a new date range adds new entries without overwriting existing ones (existing URL keys are preserved by the `Manifest.add()` method's skip-if-present logic).
 
 No new testing frameworks introduced; all existing `pytest` patterns apply.
 
@@ -198,7 +250,5 @@ No new testing frameworks introduced; all existing `pytest` patterns apply.
 
 ## Out of Scope
 
-- Retroactive manifest URL-unescaping
-- Downloader parallelization changes
-- Changes to deduplicator, generator, or any post-parse phase
-- Adding new CDX time periods (separate task)
+- Changes to deduplicator, generator, or any post-parse phase (not broken, no changes needed)
+- Downloader parallelization (already parallel via `ThreadPoolExecutor`; tune with existing `--workers` flag at runtime)
