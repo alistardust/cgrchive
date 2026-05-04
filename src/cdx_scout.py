@@ -14,12 +14,12 @@ from rich.console import Console
 from src.lib.manifest import Manifest, ManifestEntry
 
 CDX_BASE_URL = "http://web.archive.org/cdx/search/cdx"
-FORUM_URL = "www.christianguitar.org/forums/*"
+FORUM_URL = "www.christianguitar.org/forums/showthread.php*"
 DATE_FROM = "20050101"
 DATE_TO = "20071231"
 MANIFEST_PATH = Path("/data/cgr-archive/manifest.json")
 
-_KEEP_PATTERNS = ("showthread.php", "forumdisplay.php", "/threads/", "/forumdisplay/")
+_KEEP_PATTERNS = ("showthread.php", "/threads/")
 _SKIP_PATTERNS = (
     "member.php", "memberlist.php", "search.php", "sendmessage.php",
     "login.php", "register.php", "attachment.php", "usercp.php",

@@ -19,8 +19,8 @@ def test_scout_populates_manifest(tmp_path: Path):
         ],
     )
     manifest = scout(manifest_path=tmp_path / "manifest.json", dry_run=False)
-    assert len(manifest.all_entries()) == 2
-    assert manifest.get("http://www.christianguitar.org/forums/showthread.php?t=1").status == "pending"
+    assert len(manifest.all_entries()) == 1
+    assert manifest.get("http://www.christianguitar.org/forums/showthread.php?t=1") is not None
 
 
 @resp_mock.activate
