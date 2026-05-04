@@ -185,3 +185,32 @@ def test_parse_all_parallel_matches_serial(tmp_path: Path):
     with get_connection(db_serial) as s, get_connection(db_parallel) as p:
         assert (s.execute("SELECT COUNT(*) FROM posts").fetchone()[0] ==
                 p.execute("SELECT COUNT(*) FROM posts").fetchone()[0])
+
+
+def test_parse_all_incremental_skips_existing_urls(tmp_path: Path):
+    """incremental=True should skip URLs already present in the snapshots table."""
+    html_file = tmp_path / "thread.html"
+    _write_early_html(html_file)
+
+    manifest_path = tmp_path / "manifest.json"
+    m = Manifest(path=manifest_path)
+    m.add(ManifestEntry(
+        url="http://www.christianguitar.org/forums/showthread.php?t=555",
+        timestamp="20060101", status="success", local_path=str(html_file),
+    ))
+    m.save()
+
+    db_path = tmp_path / "test.db"
+
+    # First parse — inserts the thread
+    counts1 = parse_all(manifest_path=manifest_path, db_path=db_path)
+    assert counts1["processed"] == 1
+
+    # Second parse with incremental=True — skips the already-parsed URL
+    counts2 = parse_all(manifest_path=manifest_path, db_path=db_path, incremental=True)
+    assert counts2["processed"] == 0
+    assert counts2["skipped"] >= 1
+
+    # DB should still have exactly 1 thread (not duplicated)
+    with get_connection(db_path) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM threads").fetchone()[0] == 1

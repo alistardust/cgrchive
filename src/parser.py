@@ -87,6 +87,7 @@ def parse_all(
     db_path: Path = DB_PATH,
     error_log_path: Path = ERROR_LOG_PATH,
     workers: int = 1,
+    incremental: bool = False,
 ) -> dict[str, int]:
     """Parse all successfully downloaded HTML files into the database.
 
@@ -104,6 +105,16 @@ def parse_all(
         if not any(p in e.url.lower() for p in _SKIP_URL_PATTERNS)
     ]
     counts["skipped"] += pre_filter_count - len(entries)
+
+    if incremental and db_path.exists():
+        with get_connection(db_path) as _conn:
+            existing_urls = {
+                r[0] for r in _conn.execute("SELECT original_url FROM snapshots").fetchall()
+            }
+        pre = len(entries)
+        entries = [e for e in entries if e.url not in existing_urls]
+        counts["skipped"] += pre - len(entries)
+        log.info("Incremental: skipped %d already-parsed entries", pre - len(entries))
 
     args = [(e.local_path, e.url, e.timestamp) for e in entries]
 
@@ -172,10 +183,15 @@ def parse_all(
 @click.option("--error-log", type=click.Path(path_type=Path), default=ERROR_LOG_PATH, show_default=True)
 @click.option("--workers", type=int, default=1, show_default=True,
               help="Parallel HTML parse workers (1 = serial)")
-def main(manifest: Path, db: Path, error_log: Path, workers: int) -> None:
+@click.option("--incremental", is_flag=True, default=False,
+              help="Skip URLs already present in the database snapshots table")
+def main(manifest: Path, db: Path, error_log: Path, workers: int, incremental: bool) -> None:
     """Phase 2: Parse raw HTML snapshots into the SQLite database."""
     logging.basicConfig(level=logging.INFO)
-    parse_all(manifest_path=manifest, db_path=db, error_log_path=error_log, workers=workers)
+    parse_all(
+        manifest_path=manifest, db_path=db, error_log_path=error_log,
+        workers=workers, incremental=incremental,
+    )
 
 
 if __name__ == "__main__":
