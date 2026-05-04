@@ -113,3 +113,38 @@ def test_parse_all_skips_zero_post_page(tmp_path: Path):
     assert counts["processed"] == 0
     with get_connection(db_path) as conn:
         assert conn.execute("SELECT COUNT(*) FROM threads").fetchone()[0] == 0
+
+
+def test_parse_all_accepts_workers_param(tmp_path: Path):
+    """parse_all() should accept a workers parameter without error."""
+    html_file = tmp_path / "thread.html"
+    _write_early_html(html_file)
+
+    manifest_path = tmp_path / "manifest.json"
+    m = Manifest(path=manifest_path)
+    m.add(ManifestEntry(
+        url="http://www.christianguitar.org/forums/showthread.php?t=1",
+        timestamp="20060101", status="success", local_path=str(html_file),
+    ))
+    m.save()
+
+    counts = parse_all(manifest_path=manifest_path, db_path=tmp_path / "test.db", workers=2)
+    assert counts["processed"] == 1
+
+
+def test_parse_all_skips_forumdisplay_url(tmp_path: Path):
+    """Entries whose URL path contains 'forumdisplay' should be skipped without parsing."""
+    html_file = tmp_path / "index.html"
+    _write_early_html(html_file)  # file has real posts, but URL marks it as forumdisplay
+
+    manifest_path = tmp_path / "manifest.json"
+    m = Manifest(path=manifest_path)
+    m.add(ManifestEntry(
+        url="http://www.christianguitar.org/forums/forumdisplay.php?f=5",
+        timestamp="20060101", status="success", local_path=str(html_file),
+    ))
+    m.save()
+
+    counts = parse_all(manifest_path=manifest_path, db_path=tmp_path / "test.db")
+    assert counts["skipped"] == 1
+    assert counts["processed"] == 0
