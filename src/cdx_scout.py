@@ -1,6 +1,7 @@
 """Phase 0: CDX Scout — query Wayback Machine CDX API and build URL manifest."""
 from __future__ import annotations
 
+import html as html_lib
 import logging
 import time
 from pathlib import Path
@@ -83,7 +84,7 @@ def _fetch_cdx_rows(session: requests.Session) -> Iterator[tuple[str, str]]:
 
         for row in rows:
             if len(row) >= 2:
-                yield row[0], row[1]
+                yield html_lib.unescape(row[0]), row[1]
 
         if resume_key:
             params["resumeKey"] = resume_key

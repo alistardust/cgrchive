@@ -1,4 +1,5 @@
 """Tests for the CDX scout phase."""
+import json
 from pathlib import Path
 
 import responses as resp_mock
@@ -66,3 +67,21 @@ def test_scout_dry_run_does_not_write(tmp_path: Path):
     )
     scout(manifest_path=manifest_path, dry_run=True)
     assert not manifest_path.exists()
+
+
+@resp_mock.activate
+def test_scout_unescapes_amp_in_urls(tmp_path: Path):
+    """URLs containing &amp; from CDX API must be stored with literal & in the manifest."""
+    resp_mock.add(
+        resp_mock.GET, CDX_BASE_URL,
+        json=[
+            ["original", "timestamp", "statuscode", "mimetype"],
+            ["http://www.christianguitar.org/forums/showthread.php?t=1&amp;page=2",
+             "20060315", "200", "text/html"],
+        ],
+    )
+    manifest = scout(manifest_path=tmp_path / "manifest.json", dry_run=False)
+    entries = manifest.all_entries()
+    assert len(entries) == 1
+    assert "&amp;" not in entries[0].url
+    assert "&page=2" in entries[0].url
