@@ -48,3 +48,22 @@ def test_add_overwrites_existing_entry(tmp_path: Path):
     entry.local_path = "/data/cgr-archive/raw/file.html"
     m.add(entry)
     assert m.get("http://c.com/1").status == "success"
+
+
+def test_reset_failed_requeues_failed_entries(tmp_path: Path):
+    m = Manifest(path=tmp_path / "manifest.json")
+    m.add(ManifestEntry(url="http://cgr.org/t?t=1", timestamp="20060101",
+                        status="failed", attempts=3, error="timeout"))
+    m.add(ManifestEntry(url="http://cgr.org/t?t=2", timestamp="20060101",
+                        status="success"))
+    m.add(ManifestEntry(url="http://cgr.org/t?t=3", timestamp="20060101",
+                        status="pending"))
+
+    reset_count = m.reset_failed()
+
+    assert reset_count == 1
+    assert m.get("http://cgr.org/t?t=1").status == "pending"
+    assert m.get("http://cgr.org/t?t=1").error is None
+    assert m.get("http://cgr.org/t?t=1").attempts == 0
+    assert m.get("http://cgr.org/t?t=2").status == "success"  # unchanged
+    assert m.get("http://cgr.org/t?t=3").status == "pending"  # unchanged

@@ -51,6 +51,21 @@ class Manifest:
     def failed(self) -> list[ManifestEntry]:
         return [e for e in self._entries.values() if e.status == "failed"]
 
+    def reset_failed(self) -> int:
+        """Reset all failed entries to pending for retry.
+
+        Returns:
+            Number of entries reset.
+        """
+        count = 0
+        for entry in self._entries.values():
+            if entry.status == "failed":
+                entry.status = "pending"
+                entry.error = None
+                entry.attempts = 0
+                count += 1
+        return count
+
     def all_entries(self) -> list[ManifestEntry]:
         return list(self._entries.values())
 
