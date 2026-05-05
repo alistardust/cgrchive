@@ -33,7 +33,9 @@ def _local_path_for(wayback_url: str, base_dir: Path) -> Path:
     return base_dir / ts_prefix / f"{digest}.html"
 
 
-def _fetch_one(entry: ManifestEntry, raw_dir: Path, session: requests.Session) -> ManifestEntry:
+def _fetch_one(
+    entry: ManifestEntry, raw_dir: Path, session: requests.Session, delay: float = RATE_LIMIT_DELAY
+) -> ManifestEntry:
     """Fetch a single snapshot, retrying on transient errors."""
     wayback_url = f"http://web.archive.org/web/{entry.timestamp}/{entry.url}"
     local_path = _local_path_for(wayback_url, raw_dir)
@@ -46,7 +48,7 @@ def _fetch_one(entry: ManifestEntry, raw_dir: Path, session: requests.Session) -
 
     for attempt in range(1, MAX_RETRIES + 1):
         try:
-            time.sleep(RATE_LIMIT_DELAY)
+            time.sleep(delay)
             resp = session.get(wayback_url, timeout=45)
             resp.raise_for_status()
             local_path.parent.mkdir(parents=True, exist_ok=True)
@@ -71,6 +73,7 @@ def download_pending(
     raw_dir: Path = RAW_DIR,
     failed_log_path: Path = FAILED_LOG_PATH,
     max_workers: int = 3,
+    delay: float = RATE_LIMIT_DELAY,
 ) -> Manifest:
     """Download all pending manifest entries.
 
@@ -79,6 +82,7 @@ def download_pending(
         raw_dir: Root directory for raw HTML files.
         failed_log_path: Path to write failed URL log.
         max_workers: Concurrent download threads.
+        delay: Seconds to sleep between requests per worker.
 
     Returns:
         Updated Manifest instance.
@@ -94,7 +98,7 @@ def download_pending(
     session.headers["User-Agent"] = "CGRchive-research-bot/0.1"
 
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
-        futures = {executor.submit(_fetch_one, e, raw_dir, session): e for e in pending}
+        futures = {executor.submit(_fetch_one, e, raw_dir, session, delay): e for e in pending}
         completed = 0
         for future in track(as_completed(futures), description="Downloading...", total=len(futures)):
             manifest.add(future.result())
@@ -122,10 +126,12 @@ def download_pending(
 @click.option("--manifest", type=click.Path(path_type=Path), default=MANIFEST_PATH, show_default=True)
 @click.option("--raw-dir", type=click.Path(path_type=Path), default=RAW_DIR, show_default=True)
 @click.option("--workers", type=int, default=3, show_default=True)
-def main(manifest: Path, raw_dir: Path, workers: int) -> None:
+@click.option("--delay", type=float, default=RATE_LIMIT_DELAY, show_default=True,
+              help="Seconds between requests per worker (increase to avoid rate limiting)")
+def main(manifest: Path, raw_dir: Path, workers: int, delay: float) -> None:
     """Phase 1: Download Wayback Machine snapshots from the manifest."""
     logging.basicConfig(level=logging.INFO)
-    download_pending(manifest_path=manifest, raw_dir=raw_dir, max_workers=workers)
+    download_pending(manifest_path=manifest, raw_dir=raw_dir, max_workers=workers, delay=delay)
 
 
 if __name__ == "__main__":

@@ -78,3 +78,28 @@ def test_skips_already_successful_entries(tmp_path: Path):
     m.save()
     # No HTTP mock registered — would raise if a request were made
     download_pending(manifest_path=manifest_path, raw_dir=tmp_path / "raw", max_workers=1)
+
+
+@resp_mock.activate
+def test_custom_delay_is_used(tmp_path: Path, monkeypatch):
+    sleep_calls: list[float] = []
+    monkeypatch.setattr("src.downloader.time.sleep", lambda s: sleep_calls.append(s))
+
+    manifest_path = tmp_path / "manifest.json"
+    m = Manifest(path=manifest_path)
+    m.add(ManifestEntry(
+        url="http://www.christianguitar.org/forums/showthread.php?t=10",
+        timestamp="20060315", status="pending",
+    ))
+    m.save()
+
+    resp_mock.add(
+        resp_mock.GET,
+        "http://web.archive.org/web/20060315/http://www.christianguitar.org/forums/showthread.php?t=10",
+        body=b"<html>ok</html>", status=200,
+    )
+
+    download_pending(manifest_path=manifest_path, raw_dir=tmp_path / "raw",
+                     max_workers=1, delay=2.5)
+
+    assert any(s == 2.5 for s in sleep_calls)
