@@ -74,6 +74,7 @@ def download_pending(
     failed_log_path: Path = FAILED_LOG_PATH,
     max_workers: int = 3,
     delay: float = RATE_LIMIT_DELAY,
+    retry_failed: bool = False,
 ) -> Manifest:
     """Download all pending manifest entries.
 
@@ -83,11 +84,18 @@ def download_pending(
         failed_log_path: Path to write failed URL log.
         max_workers: Concurrent download threads.
         delay: Seconds to sleep between requests per worker.
+        retry_failed: If True, reset failed entries to pending before downloading.
 
     Returns:
         Updated Manifest instance.
     """
     manifest = Manifest(path=manifest_path)
+
+    if retry_failed:
+        reset_count = manifest.reset_failed()
+        if reset_count:
+            console.print(f"[cyan]Retrying {reset_count} previously failed URLs.[/cyan]")
+
     pending = manifest.pending()
 
     if not pending:
@@ -128,10 +136,15 @@ def download_pending(
 @click.option("--workers", type=int, default=3, show_default=True)
 @click.option("--delay", type=float, default=RATE_LIMIT_DELAY, show_default=True,
               help="Seconds between requests per worker (increase to avoid rate limiting)")
-def main(manifest: Path, raw_dir: Path, workers: int, delay: float) -> None:
+@click.option("--retry-failed", is_flag=True, default=False,
+              help="Reset previously failed entries to pending and retry them")
+def main(manifest: Path, raw_dir: Path, workers: int, delay: float, retry_failed: bool) -> None:
     """Phase 1: Download Wayback Machine snapshots from the manifest."""
     logging.basicConfig(level=logging.INFO)
-    download_pending(manifest_path=manifest, raw_dir=raw_dir, max_workers=workers, delay=delay)
+    download_pending(
+        manifest_path=manifest, raw_dir=raw_dir, max_workers=workers,
+        delay=delay, retry_failed=retry_failed,
+    )
 
 
 if __name__ == "__main__":

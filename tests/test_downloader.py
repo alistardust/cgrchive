@@ -103,3 +103,47 @@ def test_custom_delay_is_used(tmp_path: Path, monkeypatch):
                      max_workers=1, delay=2.5)
 
     assert any(s == 2.5 for s in sleep_calls)
+
+
+@resp_mock.activate
+def test_retry_failed_requeues_and_downloads(tmp_path: Path):
+    manifest_path = tmp_path / "manifest.json"
+    m = Manifest(path=manifest_path)
+    m.add(ManifestEntry(
+        url="http://www.christianguitar.org/forums/showthread.php?t=20",
+        timestamp="20060315", status="failed", attempts=3, error="timeout",
+    ))
+    m.save()
+
+    resp_mock.add(
+        resp_mock.GET,
+        "http://web.archive.org/web/20060315/http://www.christianguitar.org/forums/showthread.php?t=20",
+        body=b"<html>recovered</html>", status=200,
+    )
+
+    download_pending(manifest_path=manifest_path, raw_dir=tmp_path / "raw",
+                     max_workers=1, retry_failed=True)
+
+    entry = Manifest(path=manifest_path).get(
+        "http://www.christianguitar.org/forums/showthread.php?t=20"
+    )
+    assert entry.status == "success"
+
+
+def test_retry_failed_false_leaves_failed_entries(tmp_path: Path):
+    manifest_path = tmp_path / "manifest.json"
+    m = Manifest(path=manifest_path)
+    m.add(ManifestEntry(
+        url="http://www.christianguitar.org/forums/showthread.php?t=21",
+        timestamp="20060315", status="failed", attempts=3,
+    ))
+    m.save()
+
+    # No HTTP mock — would raise if a request were attempted
+    download_pending(manifest_path=manifest_path, raw_dir=tmp_path / "raw",
+                     max_workers=1, retry_failed=False)
+
+    entry = Manifest(path=manifest_path).get(
+        "http://www.christianguitar.org/forums/showthread.php?t=21"
+    )
+    assert entry.status == "failed"  # untouched
