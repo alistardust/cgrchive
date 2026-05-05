@@ -123,6 +123,7 @@ def scout(
     session.headers["User-Agent"] = "CGRchive-research-bot/0.1"
 
     added = skipped_irrelevant = skipped_existing = 0
+    new_entries: list[ManifestEntry] = []
 
     for url_pattern in _CDX_URL_PATTERNS:
         for original_url, timestamp in _fetch_cdx_rows(
@@ -135,11 +136,20 @@ def scout(
             if existing and existing.status in ("success", "skipped"):
                 skipped_existing += 1
                 continue
-            manifest.add(ManifestEntry(url=original_url, timestamp=timestamp, status="pending"))
+            new_entries.append(ManifestEntry(url=original_url, timestamp=timestamp, status="pending"))
             added += 1
 
     if not dry_run:
-        manifest.save()
+        # Reload manifest from disk immediately before writing so we don't clobber
+        # concurrent downloader progress (downloader saves every N completions).
+        # This reduces the race window to microseconds instead of the full scout runtime.
+        fresh = Manifest(path=manifest_path)
+        for entry in new_entries:
+            existing = fresh.get(entry.url)
+            if not existing or existing.status not in ("success", "skipped"):
+                fresh.add(entry)
+        fresh.save()
+        manifest = fresh
 
     console.print(
         f"[green]Scout complete:[/green] {added} added, "
