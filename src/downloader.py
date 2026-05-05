@@ -95,6 +95,7 @@ def download_pending(
     if retry_failed:
         reset_count = manifest.reset_failed()
         if reset_count:
+            manifest.save()
             console.print(f"[cyan]Retrying {reset_count} previously failed URLs.[/cyan]")
 
     pending = manifest.pending()
@@ -119,9 +120,11 @@ def download_pending(
     manifest.save()
 
     failed = manifest.failed()
+    failed_log_path.parent.mkdir(parents=True, exist_ok=True)
     if failed:
-        failed_log_path.parent.mkdir(parents=True, exist_ok=True)
         failed_log_path.write_text("\n".join(e.url for e in failed) + "\n", encoding="utf-8")
+    else:
+        failed_log_path.write_text("", encoding="utf-8")
 
     stats = manifest.stats()
     console.print(
