@@ -1,5 +1,6 @@
 """Tests for the downloader phase."""
 from pathlib import Path
+from unittest import mock
 
 import responses as resp_mock
 
@@ -174,3 +175,95 @@ def test_retry_failed_false_leaves_failed_entries(tmp_path: Path):
         "http://www.christianguitar.org/forums/showthread.php?t=21"
     )
     assert entry.status == "failed"  # untouched
+
+
+@resp_mock.activate
+def test_retry_failed_clears_failed_log_on_full_success(tmp_path: Path) -> None:
+    """Assert failed_urls.log is cleared when all retries succeed."""
+    manifest_path = tmp_path / "manifest.json"
+    failed_log = tmp_path / "failed_urls.log"
+
+    # Pre-seed a stale failed log from a prior run
+    failed_log.parent.mkdir(parents=True, exist_ok=True)
+    failed_log.write_text("http://old-stale-failure.example.com\n", encoding="utf-8")
+
+    m = Manifest(path=manifest_path)
+    m.add(ManifestEntry(
+        url="http://www.christianguitar.org/forums/showthread.php?t=30",
+        timestamp="20060315", status="failed", attempts=2, error="timeout",
+    ))
+    m.save()
+
+    resp_mock.add(
+        resp_mock.GET,
+        "http://web.archive.org/web/20060315/http://www.christianguitar.org/forums/showthread.php?t=30",
+        body=b"<html>recovered</html>", status=200,
+    )
+
+    download_pending(
+        manifest_path=manifest_path,
+        raw_dir=tmp_path / "raw",
+        failed_log_path=failed_log,
+        max_workers=1,
+        retry_failed=True,
+    )
+
+    # Log should be cleared (empty) since all retries succeeded
+    assert failed_log.read_text(encoding="utf-8") == ""
+
+
+def test_retry_failed_persists_reset_before_download(tmp_path: Path) -> None:
+    """Assert manifest reset is persisted to disk before downloads start."""
+    manifest_path = tmp_path / "manifest.json"
+    m = Manifest(path=manifest_path)
+    m.add(ManifestEntry(
+        url="http://www.christianguitar.org/forums/showthread.php?t=31",
+        timestamp="20060315", status="failed", attempts=3, error="timeout",
+    ))
+    m.save()
+
+    # Capture the manifest state from disk right before executor runs.
+    # This happens during __enter__ of ThreadPoolExecutor context manager.
+    manifest_state_on_disk: list[str] = []
+
+    original_executor = __import__(
+        "concurrent.futures", fromlist=["ThreadPoolExecutor"]
+    ).ThreadPoolExecutor
+
+    class CapturingExecutor:
+        """Executor that captures manifest state before any downloads occur."""
+
+        def __init__(self, *args, **kwargs):
+            # Read manifest from disk the moment executor is created (before downloads)
+            on_disk = Manifest(path=manifest_path)
+            manifest_state_on_disk.append(
+                on_disk.get("http://www.christianguitar.org/forums/showthread.php?t=31").status
+            )
+            self._inner = original_executor(*args, **kwargs)
+
+        def __enter__(self):
+            return self._inner.__enter__()
+
+        def __exit__(self, *args):
+            return self._inner.__exit__(*args)
+
+        def submit(self, *args, **kwargs):
+            return self._inner.submit(*args, **kwargs)
+
+    with mock.patch("src.downloader.ThreadPoolExecutor", CapturingExecutor):
+        # HTTP will fail since we don't mock it, but we only care that reset
+        # was persisted before the executor ran
+        try:
+            download_pending(
+                manifest_path=manifest_path,
+                raw_dir=tmp_path / "raw",
+                max_workers=1,
+                retry_failed=True,
+            )
+        except Exception:
+            # Expected: HTTP failure, but state was already captured
+            pass
+
+    # Verify reset was persisted before downloads began
+    assert len(manifest_state_on_disk) == 1
+    assert manifest_state_on_disk[0] == "pending"  # reset persisted
