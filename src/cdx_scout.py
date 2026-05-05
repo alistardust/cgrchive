@@ -14,7 +14,13 @@ from rich.console import Console
 from src.lib.manifest import Manifest, ManifestEntry
 
 CDX_BASE_URL = "http://web.archive.org/cdx/search/cdx"
-FORUM_URL = "www.christianguitar.org/forums/showthread.php*"
+# vBulletin 3 (2002–~2009) used showthread.php?t= URLs.
+# vBulletin 4 (~2009–2016) switched to /threads/title.NNN/ pretty URLs.
+# Both patterns are queried to ensure full coverage across eras.
+_CDX_URL_PATTERNS = (
+    "www.christianguitar.org/forums/showthread.php*",
+    "www.christianguitar.org/forums/threads/*",
+)
 DATE_FROM = "20050101"
 DATE_TO = "20071231"
 MANIFEST_PATH = Path("/data/cgr-archive/manifest.json")
@@ -38,11 +44,11 @@ def _is_relevant(url: str) -> bool:
 
 
 def _fetch_cdx_rows(
-    session: requests.Session, date_from: str, date_to: str
+    session: requests.Session, url_pattern: str, date_from: str, date_to: str
 ) -> Iterator[tuple[str, str]]:
     """Yield (original_url, timestamp) pairs from the CDX API with pagination."""
     params: dict = {
-        "url": FORUM_URL,
+        "url": url_pattern,
         "output": "json",
         "from": date_from,
         "to": date_to,
@@ -118,16 +124,19 @@ def scout(
 
     added = skipped_irrelevant = skipped_existing = 0
 
-    for original_url, timestamp in _fetch_cdx_rows(session, date_from=date_from, date_to=date_to):
-        if not _is_relevant(original_url):
-            skipped_irrelevant += 1
-            continue
-        existing = manifest.get(original_url)
-        if existing and existing.status in ("success", "skipped"):
-            skipped_existing += 1
-            continue
-        manifest.add(ManifestEntry(url=original_url, timestamp=timestamp, status="pending"))
-        added += 1
+    for url_pattern in _CDX_URL_PATTERNS:
+        for original_url, timestamp in _fetch_cdx_rows(
+            session, url_pattern, date_from=date_from, date_to=date_to
+        ):
+            if not _is_relevant(original_url):
+                skipped_irrelevant += 1
+                continue
+            existing = manifest.get(original_url)
+            if existing and existing.status in ("success", "skipped"):
+                skipped_existing += 1
+                continue
+            manifest.add(ManifestEntry(url=original_url, timestamp=timestamp, status="pending"))
+            added += 1
 
     if not dry_run:
         manifest.save()
