@@ -1,0 +1,7 @@
+{
+  "thread_title_contains": "late thread",
+  "post_count": 1,
+  "posts": [
+    {"username": "carol_cgr", "body_text_contains": "Late vBulletin post content", "posted_at": "04-20-2010, 08:15 AM"}
+  ]
+}
