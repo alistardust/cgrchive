@@ -48,7 +48,8 @@ def _fetch_one(
 
     for attempt in range(1, MAX_RETRIES + 1):
         try:
-            time.sleep(delay)
+            if delay > 0:
+                time.sleep(delay)
             resp = session.get(wayback_url, timeout=45)
             resp.raise_for_status()
             local_path.parent.mkdir(parents=True, exist_ok=True)
@@ -134,8 +135,8 @@ def download_pending(
 @click.option("--manifest", type=click.Path(path_type=Path), default=MANIFEST_PATH, show_default=True)
 @click.option("--raw-dir", type=click.Path(path_type=Path), default=RAW_DIR, show_default=True)
 @click.option("--workers", type=int, default=3, show_default=True)
-@click.option("--delay", type=float, default=RATE_LIMIT_DELAY, show_default=True,
-              help="Seconds between requests per worker (increase to avoid rate limiting)")
+@click.option("--delay", type=click.FloatRange(min=0.0), default=RATE_LIMIT_DELAY, show_default=True,
+              help="Seconds between requests per worker (0 disables rate limiting; increase to avoid 429s)")
 @click.option("--retry-failed", is_flag=True, default=False,
               help="Reset previously failed entries to pending and retry them")
 def main(manifest: Path, raw_dir: Path, workers: int, delay: float, retry_failed: bool) -> None:

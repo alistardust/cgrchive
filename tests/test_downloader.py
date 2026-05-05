@@ -102,7 +102,34 @@ def test_custom_delay_is_used(tmp_path: Path, monkeypatch):
     download_pending(manifest_path=manifest_path, raw_dir=tmp_path / "raw",
                      max_workers=1, delay=2.5)
 
-    assert any(s == 2.5 for s in sleep_calls)
+    assert sleep_calls == [2.5]
+
+
+@resp_mock.activate
+def test_zero_delay_produces_no_sleep(tmp_path: Path, monkeypatch) -> None:
+    sleep_calls: list[float] = []
+    monkeypatch.setattr("src.downloader.time.sleep", lambda s: sleep_calls.append(s))
+
+    manifest_path = tmp_path / "manifest.json"
+    m = Manifest(path=manifest_path)
+    entry = ManifestEntry(
+        url="http://www.christianguitar.org/forums/showthread.php?t=99",
+        timestamp="20060101",
+    )
+    m.add(entry)
+    m.save()
+
+    resp_mock.add(
+        resp_mock.GET,
+        "http://web.archive.org/web/20060101/http://www.christianguitar.org/forums/showthread.php?t=99",
+        body=b"<html>zero delay</html>",
+        status=200,
+    )
+
+    download_pending(manifest_path=manifest_path, raw_dir=tmp_path / "raw",
+                     max_workers=1, delay=0.0)
+
+    assert sleep_calls == []
 
 
 @resp_mock.activate
