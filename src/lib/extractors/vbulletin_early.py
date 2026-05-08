@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import re
+from datetime import datetime
 from bs4 import BeautifulSoup, Tag
 
 from src.lib.models import ExtractedPage, ExtractedPost
 
 _POSTMENU_RE = re.compile(r"postmenu_(\d+)")
+_DATE_RE = re.compile(r"\d{2}-\d{2}-\d{4},\s+\d{1,2}:\d{2}\s+[AP]M")
 
 
 def _text(tag: Tag | None) -> str:
@@ -15,8 +17,30 @@ def _text(tag: Tag | None) -> str:
     return " ".join(tag.get_text(separator=" ").split())
 
 
+def _extract_date(td: Tag) -> str | None:
+    """Extract and normalize a date from a thead td, returning ISO 8601 format."""
+    if td is None:
+        return None
+    m = _DATE_RE.search(td.get_text())
+    if not m:
+        return None
+    try:
+        return datetime.strptime(m.group(0), "%m-%d-%Y, %I:%M %p").strftime(
+            "%Y-%m-%d %H:%M:%S"
+        )
+    except ValueError:
+        return m.group(0)
+
+
 def extract(html: str, source_url: str) -> ExtractedPage:
-    """Extract thread data from a vBulletin early HTML page."""
+    """Extract thread data from a vBulletin early HTML page.
+
+    Structure: each post lives in its own <table class="tborder"> (or a tbody
+    within a shared table) with three rows:
+      row 0 — date header (td.thead containing <a name="postNNN"> and date text)
+      row 1 — author (td.alt2 with div#postmenu_NNN) + body (td.alt1)
+      row 2 — post footer / options
+    """
     soup = BeautifulSoup(html, "lxml")
 
     title = _text(soup.find("title")).split(" - ")[0].strip()
@@ -26,22 +50,34 @@ def extract(html: str, source_url: str) -> ExtractedPage:
         m = _POSTMENU_RE.search(postmenu.get("id", ""))
         if not m:
             continue
-        num = m.group(1)
 
-        username_tag = postmenu.find("a")
+        username_tag = postmenu.find("a", class_="bigusername") or postmenu.find("a")
         username = _text(username_tag) if username_tag else "unknown"
 
-        body_div = soup.find("div", id=f"post_message_{num}")
-        body_html = str(body_div) if body_div else ""
-        body_text = _text(body_div)
+        # Walk up to the row group — either a <tbody> or directly a <table>
+        row_group = postmenu.find_parent(["tbody", "table"])
+        if not row_group:
+            continue
+        rows = row_group.find_all("tr", recursive=False)
 
+        # Date from the header row's td.thead
         posted_at: str | None = None
-        if body_div:
-            parent_td = body_div.find_parent("td")
-            if parent_td:
-                date_div = parent_td.find(class_="smallfont")
-                if date_div:
-                    posted_at = _text(date_div)
+        if rows:
+            posted_at = _extract_date(rows[0].find("td", class_="thead"))
+
+        # Body from td.alt1 in the body row
+        body_html = ""
+        body_text = ""
+        if len(rows) > 1:
+            body_td = rows[1].find("td", class_="alt1")
+            if body_td:
+                # Remove the title/subject div and hr that precede the message
+                for tag in body_td.find_all("div", class_="smallfont"):
+                    tag.decompose()
+                for tag in body_td.find_all("hr"):
+                    tag.decompose()
+                body_html = str(body_td)
+                body_text = _text(body_td)
 
         posts.append(ExtractedPost(username=username, body_html=body_html,
                                    body_text=body_text, posted_at=posted_at))

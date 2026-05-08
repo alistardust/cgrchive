@@ -2,7 +2,7 @@
   "thread_title_contains": "This is a test thread",
   "post_count": 2,
   "posts": [
-    {"username": "alice_user", "body_text_contains": "first post body", "posted_at": "03-15-2006, 10:30 AM"},
-    {"username": "bob_member", "body_text_contains": "reply post", "posted_at": "03-15-2006, 02:45 PM"}
+    {"username": "alice_user", "body_text_contains": "first post body", "posted_at": "2006-03-15 10:30:00"},
+    {"username": "bob_member", "body_text_contains": "reply post", "posted_at": "2006-03-15 14:45:00"}
   ]
 }

@@ -14,13 +14,18 @@ SAMPLE_HTML = """<!DOCTYPE html><html><head>
 <meta name="generator" content="vBulletin 3.0.7">
 <title>Integration Thread - CGR Forums</title>
 </head><body>
-<table><tr class="alt1">
-  <td class="alt2"><div id="postmenu_9001"><a href="member.php?u=1">integration_user</a></div></td>
-  <td class="alt1">
-    <div id="post_message_9001">Integration test post content</div>
-    <div class="smallfont">06-01-2006, 09:00 AM</div>
-  </td>
-</tr></table>
+<table class="tborder">
+  <tr>
+    <td class="thead"><a name="post9001"></a>06-01-2006, 09:00 AM &nbsp; #1</td>
+  </tr>
+  <tr>
+    <td class="alt2"><div id="postmenu_9001"><a class="bigusername" href="member.php?u=1">integration_user</a></div></td>
+    <td class="alt1">Integration test post content</td>
+  </tr>
+  <tr>
+    <td class="alt2" colspan="2">&nbsp;</td>
+  </tr>
+</table>
 </body></html>"""
 
 
