@@ -2,21 +2,62 @@
 <meta name="generator" content="vBulletin 3.0.7">
 <title>Thread: This is a test thread - ChristianGuitar.org Forums</title>
 </head><body>
-<table class="tborder"><tr><td class="thead">Thread: This is a test thread</td></tr></table>
-<table>
-<tr class="alt1">
-  <td class="alt2"><div id="postmenu_11111"><a href="member.php?u=42">alice_user</a></div></td>
-  <td class="alt1">
-    <div id="post_message_11111">This is the first post body.</div>
-    <div class="smallfont">03-15-2006, 10:30 AM</div>
-  </td>
-</tr>
-<tr class="alt2">
-  <td class="alt2"><div id="postmenu_11112"><a href="member.php?u=99">bob_member</a></div></td>
-  <td class="alt1">
-    <div id="post_message_11112">This is a reply post.</div>
-    <div class="smallfont">03-15-2006, 02:45 PM</div>
-  </td>
-</tr>
+<!-- vBulletin 3 early: each post is a tbody with 3 rows:
+     row 0 = date header (td.thead), row 1 = user (td.alt2) + body (td.alt1), row 2 = footer -->
+<table class="tborder">
+<tbody>
+  <tr><td class="thead" colspan="2">Thread: This is a test thread</td></tr>
+</tbody>
+<tbody>
+  <tr>
+    <td class="thead">
+      <a name="post11111"><img src="post_old.gif" alt="Old" border="0"/></a>
+      03-15-2006, 10:30 AM
+      <!-- / status icon and date -->
+    </td>
+    <td class="thead" align="right">#1</td>
+  </tr>
+  <tr>
+    <td class="alt2" width="175">
+      <div id="postmenu_11111">
+        <a class="bigusername" href="member.php?u=42"><b>alice_user</b></a>
+        <div>Veteran Member</div>
+      </div>
+    </td>
+    <td class="alt1">
+      <!-- icon and title -->
+      <div class="smallfont"><strong>This is a test thread</strong></div>
+      <hr size="1"/>
+      <!-- / icon and title -->
+      <!-- message -->
+      <div>This is the first post body.</div>
+      <!-- / message -->
+    </td>
+  </tr>
+  <tr><td class="alt2" colspan="2"><div>post options footer</div></td></tr>
+</tbody>
+<tbody>
+  <tr>
+    <td class="thead">
+      <a name="post11112"><img src="post_old.gif" alt="Old" border="0"/></a>
+      03-15-2006, 02:45 PM
+      <!-- / status icon and date -->
+    </td>
+    <td class="thead" align="right">#2</td>
+  </tr>
+  <tr>
+    <td class="alt2" width="175">
+      <div id="postmenu_11112">
+        <a class="bigusername" href="member.php?u=99"><b>bob_member</b></a>
+      </div>
+    </td>
+    <td class="alt1">
+      <div class="smallfont"><strong>Re: This is a test thread</strong></div>
+      <hr size="1"/>
+      <div>This is a reply post.</div>
+    </td>
+  </tr>
+  <tr><td class="alt2" colspan="2"><div>post options footer</div></td></tr>
+</tbody>
 </table>
 </body></html>

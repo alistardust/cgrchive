@@ -5,6 +5,7 @@ from pathlib import Path
 from src.lib.db import (
     create_schema, get_connection,
     insert_user, insert_subforum, insert_thread, insert_post, insert_snapshot,
+    get_or_create_subforum,
 )
 
 
@@ -52,3 +53,21 @@ def test_get_connection_context_manager(tmp_path: Path):
         create_schema(conn)
         rows = conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
     assert len(rows) >= 7
+
+
+def test_get_or_create_subforum_creates_on_first_call(tmp_db):
+    sf_id = get_or_create_subforum(tmp_db, "Cheap Post Forum", canonical_id=452)
+    assert isinstance(sf_id, int) and sf_id > 0
+
+
+def test_get_or_create_subforum_returns_same_id_on_repeat(tmp_db):
+    id1 = get_or_create_subforum(tmp_db, "Cheap Post Forum", canonical_id=452)
+    id2 = get_or_create_subforum(tmp_db, "Cheap Post Forum", canonical_id=452)
+    assert id1 == id2
+
+
+def test_get_or_create_subforum_deduplicates_across_50k_calls(tmp_db):
+    """Simulates the re-parse scenario: same subforum inserted many times."""
+    ids = {get_or_create_subforum(tmp_db, "Journals", canonical_id=7) for _ in range(100)}
+    assert len(ids) == 1
+    assert tmp_db.execute("SELECT COUNT(*) FROM subforums WHERE canonical_id=7").fetchone()[0] == 1

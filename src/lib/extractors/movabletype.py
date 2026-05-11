@@ -12,10 +12,8 @@ def _text(tag: Tag | None) -> str:
     return " ".join(tag.get_text(separator=" ").split())
 
 
-def extract(html: str, source_url: str) -> ExtractedPage:
+def extract(soup: BeautifulSoup, source_url: str) -> ExtractedPage:
     """Extract thread/entry data from a MoveableType HTML page."""
-    soup = BeautifulSoup(html, "lxml")
-
     title = _text(soup.find("h3", class_="entry-header"))
     if not title:
         title = _text(soup.find("title")).split(" - ")[0]

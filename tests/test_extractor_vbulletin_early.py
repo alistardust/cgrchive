@@ -2,43 +2,46 @@
 import json
 from pathlib import Path
 
+from bs4 import BeautifulSoup
+
 from src.lib.extractors.vbulletin_early import extract
 
 
-def test_extracts_title(fixture_dir: Path):
+def _load(fixture_dir: Path) -> tuple[BeautifulSoup, dict]:
     html = (fixture_dir / "vbulletin_early" / "thread_page.html").read_text()
     exp = json.loads((fixture_dir / "vbulletin_early" / "thread_page_expected.json").read_text())
-    page = extract(html, source_url="http://cgr.org/showthread.php?t=1")
+    return BeautifulSoup(html, "lxml"), exp
+
+
+def test_extracts_title(fixture_dir: Path):
+    soup, exp = _load(fixture_dir)
+    page = extract(soup, source_url="http://cgr.org/showthread.php?t=1")
     assert exp["thread_title_contains"].lower() in page.thread_title.lower()
 
 
 def test_extracts_post_count(fixture_dir: Path):
-    html = (fixture_dir / "vbulletin_early" / "thread_page.html").read_text()
-    exp = json.loads((fixture_dir / "vbulletin_early" / "thread_page_expected.json").read_text())
-    page = extract(html, source_url="http://cgr.org/showthread.php?t=1")
+    soup, exp = _load(fixture_dir)
+    page = extract(soup, source_url="http://cgr.org/showthread.php?t=1")
     assert len(page.posts) == exp["post_count"]
 
 
 def test_extracts_usernames(fixture_dir: Path):
-    html = (fixture_dir / "vbulletin_early" / "thread_page.html").read_text()
-    exp = json.loads((fixture_dir / "vbulletin_early" / "thread_page_expected.json").read_text())
-    page = extract(html, source_url="http://cgr.org/showthread.php?t=1")
+    soup, exp = _load(fixture_dir)
+    page = extract(soup, source_url="http://cgr.org/showthread.php?t=1")
     for i, ep in enumerate(exp["posts"]):
         assert page.posts[i].username == ep["username"]
 
 
 def test_extracts_body_text(fixture_dir: Path):
-    html = (fixture_dir / "vbulletin_early" / "thread_page.html").read_text()
-    exp = json.loads((fixture_dir / "vbulletin_early" / "thread_page_expected.json").read_text())
-    page = extract(html, source_url="http://cgr.org/showthread.php?t=1")
+    soup, exp = _load(fixture_dir)
+    page = extract(soup, source_url="http://cgr.org/showthread.php?t=1")
     for i, ep in enumerate(exp["posts"]):
         assert ep["body_text_contains"] in page.posts[i].body_text
 
 
 def test_extracts_posted_at(fixture_dir: Path):
-    html = (fixture_dir / "vbulletin_early" / "thread_page.html").read_text()
-    exp = json.loads((fixture_dir / "vbulletin_early" / "thread_page_expected.json").read_text())
-    page = extract(html, source_url="http://cgr.org/showthread.php?t=1")
+    soup, exp = _load(fixture_dir)
+    page = extract(soup, source_url="http://cgr.org/showthread.php?t=1")
     for i, ep in enumerate(exp["posts"]):
         assert page.posts[i].posted_at == ep["posted_at"]
 
@@ -55,7 +58,8 @@ def test_title_uses_title_tag_not_thead_date():
       <td><div id="post_message_1">post body here</div></td></tr>
 </table>
 </body></html>"""
-    page = extract(html, source_url="http://cgr.org/showthread.php?t=1")
+    soup = BeautifulSoup(html, "lxml")
+    page = extract(soup, source_url="http://cgr.org/showthread.php?t=1")
     assert page.thread_title == "CGR: Announcement: Forum open for trades"
     assert "2005" not in page.thread_title
     assert "02:53" not in page.thread_title

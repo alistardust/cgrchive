@@ -32,7 +32,7 @@ def _extract_date(td: Tag) -> str | None:
         return m.group(0)
 
 
-def extract(html: str, source_url: str) -> ExtractedPage:
+def extract(soup: BeautifulSoup, source_url: str) -> ExtractedPage:
     """Extract thread data from a vBulletin early HTML page.
 
     Structure: each post lives in its own <table class="tborder"> (or a tbody
@@ -41,8 +41,6 @@ def extract(html: str, source_url: str) -> ExtractedPage:
       row 1 — author (td.alt2 with div#postmenu_NNN) + body (td.alt1)
       row 2 — post footer / options
     """
-    soup = BeautifulSoup(html, "lxml")
-
     title = _text(soup.find("title")).split(" - ")[0].strip()
 
     posts: list[ExtractedPost] = []

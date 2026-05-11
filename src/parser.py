@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import re
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -15,6 +16,7 @@ from rich.progress import track
 from src.lib.db import (
     create_schema, get_connection,
     insert_snapshot, insert_user, insert_thread, insert_post,
+    get_or_create_subforum,
 )
 from src.lib.extractors import extract_page
 from src.lib.manifest import Manifest
@@ -30,8 +32,22 @@ _SKIP_URL_PATTERNS: tuple[str, ...] = (
     "forumdisplay", "memberlist", "usercp", "calendar", "search.php", "faq.php",
 )
 
+_THREAD_ID_RE = re.compile(r"[?&]t=(\d+)")
+
 log = logging.getLogger(__name__)
 console = Console()
+
+
+def _canonical_id_from_url(url: str) -> int:
+    """Extract the numeric vBulletin thread ID from a showthread URL.
+
+    Returns the integer t= parameter when present (~71% of corpus).
+    Falls back to an MD5-derived integer for ?p=NNN and garbled URLs (~29%).
+    """
+    m = _THREAD_ID_RE.search(url)
+    if m:
+        return int(m.group(1))
+    return int(hashlib.md5(url.encode()).hexdigest()[:8], 16)  # noqa: S324
 
 
 @dataclass
@@ -145,11 +161,15 @@ def parse_all(
                 crawl_timestamp=result.timestamp,
                 platform_hint=result.platform_hint,
             )
-            # Placeholder canonical_id from URL hash; deduplicator reconciles in Phase 3
-            canon_id = int(hashlib.md5(result.url.encode()).hexdigest()[:8], 16)  # noqa: S324
+            canon_id = _canonical_id_from_url(result.url)
+            subforum_id: int | None = None
+            if page.subforum_name and page.subforum_canonical_id is not None:
+                subforum_id = get_or_create_subforum(
+                    conn, page.subforum_name, page.subforum_canonical_id
+                )
             thread_id = insert_thread(
                 conn, canonical_id=canon_id, title=page.thread_title,
-                subforum_id=None, first_seen=result.timestamp, last_seen=result.timestamp,
+                subforum_id=subforum_id, first_seen=result.timestamp, last_seen=result.timestamp,
             )
             for post in page.posts:
                 user_id = insert_user(conn, post.username)

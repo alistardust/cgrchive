@@ -12,14 +12,11 @@ _VB_RE = re.compile(r"vBulletin\s+([\d.]+)", re.IGNORECASE)
 _MT_RE = re.compile(r"Movable Type", re.IGNORECASE)
 
 
-def detect_platform(html: str) -> PlatformHint:
-    """Detect which forum platform generated the given HTML.
+def detect_platform_from_soup(soup: BeautifulSoup) -> PlatformHint:
+    """Detect platform from an already-parsed BeautifulSoup object.
 
-    Priority: <meta name="generator"> → structural markers.
-
-    Returns one of 'vbulletin_early', 'vbulletin_late', 'movabletype', or 'unknown'.
+    Avoids re-parsing when the caller has already built the soup tree.
     """
-    soup = BeautifulSoup(html, "lxml")
     meta = soup.find("meta", attrs={"name": "generator"})
     if meta:
         content = meta.get("content", "")
@@ -41,3 +38,13 @@ def detect_platform(html: str) -> PlatformHint:
     if soup.find(class_="entry-content") or soup.find(class_="entry"):
         return "movabletype"
     return "unknown"
+
+
+def detect_platform(html: str) -> PlatformHint:
+    """Detect which forum platform generated the given HTML.
+
+    Priority: <meta name="generator"> → structural markers.
+
+    Returns one of 'vbulletin_early', 'vbulletin_late', 'movabletype', or 'unknown'.
+    """
+    return detect_platform_from_soup(BeautifulSoup(html, "lxml"))

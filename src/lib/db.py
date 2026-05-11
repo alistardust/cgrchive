@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS snapshots (
 CREATE TABLE IF NOT EXISTS subforums (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     name         TEXT NOT NULL,
-    canonical_id INTEGER NOT NULL,
+    canonical_id INTEGER NOT NULL UNIQUE,
     notes        TEXT
 );
 
@@ -101,6 +101,17 @@ def insert_subforum(conn: sqlite3.Connection, name: str, canonical_id: int,
         (name, canonical_id, notes),
     )
     return cur.lastrowid
+
+
+def get_or_create_subforum(conn: sqlite3.Connection, name: str, canonical_id: int) -> int:
+    """Return the subforums.id for (name, canonical_id), inserting if not present."""
+    conn.execute(
+        "INSERT OR IGNORE INTO subforums (name, canonical_id) VALUES (?, ?)",
+        (name, canonical_id),
+    )
+    return conn.execute(
+        "SELECT id FROM subforums WHERE canonical_id=?", (canonical_id,)
+    ).fetchone()["id"]
 
 
 def insert_thread(conn: sqlite3.Connection, canonical_id: int, title: str,

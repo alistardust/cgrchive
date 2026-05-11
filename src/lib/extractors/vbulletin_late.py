@@ -32,15 +32,13 @@ def _extract_date(td: Tag) -> str | None:
         return m.group(0)
 
 
-def extract(html: str, source_url: str) -> ExtractedPage:
+def extract(soup: BeautifulSoup, source_url: str) -> ExtractedPage:
     """Extract thread data from a vBulletin late (3.6+) HTML page.
 
     Structure is the same table layout as the early format (each post in its own
     <table class="tborder"> or <tbody>), but the post body lives in
     div#post_message_NNN inside td.alt1 rather than directly in td.alt1 content.
     """
-    soup = BeautifulSoup(html, "lxml")
-
     title = _text(soup.find("title")).split(" - ")[0].strip()
 
     posts: list[ExtractedPost] = []
