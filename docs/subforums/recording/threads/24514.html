@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CGR: Midi??? — ChristianGuitar.org Archive</title>
+  <style>
+    :root {
+      --color-bg: #f5f0e8;
+      --color-surface: #ffffff;
+      --color-accent: #7b4f2e;
+      --color-text: #2c1a0e;
+      --color-muted: #8a7060;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Georgia, serif; background: var(--color-bg); color: var(--color-text); line-height: 1.6; }
+    a { color: var(--color-accent); }
+    a:hover { text-decoration: underline; }
+    header { background: var(--color-accent); color: #fff; padding: 1rem 1.5rem; }
+    header h1 { font-size: 1.5rem; }
+    header h1 a { color: #fff; text-decoration: none; }
+    header nav a { color: #e8d5c0; margin-left: 1rem; font-size: 0.9rem; }
+    main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    footer { text-align: center; color: var(--color-muted); font-size: 0.8rem; margin: 3rem 0 1rem; }
+  </style>
+  
+</head>
+<body>
+<header>
+  <h1><a href="/index.html">CGRchive</a></h1>
+  <nav>
+    <a href="/index.html">Subforums</a>
+    <a href="/search.html">Search</a>
+  </nav>
+</header>
+<main>
+  
+<article data-pagefind-body data-pagefind-filter="subforum:Recording">
+  <h2>CGR: Midi???</h2>
+  <p style="color:var(--color-muted)">
+    <a href="/subforums/recording/index.html">Recording</a>
+    · 2 posts
+  </p>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">unknown</span></strong>
+       · 2002-04-30 15:20:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- icon and title -->
+
+
+<!-- / icon and title -->
+<!-- message -->
+<div>Could someone explain what MIDI is, and how I use it?</div>
+<!-- / message -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">d0c_99</span></strong>
+       · 2002-04-30 15:35:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div>MIDI stands for Musical Instrument Digital Interface<br/>
+<br/>
+it's a standard form of communication used by digital instruments (such as synths, keyboards, guitars, etc...), computers, effects unit and other music related hardware.<br/>
+<br/>
+What MIDI lets you do is use a MIDI controller (a keyboard/synth or computer) and use it to control other MIDI instruments.<br/>
+<br/>
+THis means you can play on one keyboard (because you really like its action) and use it to control another keyboard, rack synth, etc... and you can control multiple units with just one controller. This mean you'll be able to have multiple layers of sound.<br/>
+<br/>
+Also if you were to record something with the computer via MIDI, you can play something on a keyboard and make the computer record in MIDI what you've played then ask the computer to be the controller of your keyboard and playback exactly what you played before.<br/>
+<br/>
+MIDI cables carries 16 channels, it doesn't transfer the actual audio but the information use to generate the audio (how hard the note was pressed, what instruments etc...)<br/>
+<br/>
+You can assigne multiple channels to a single instrument or spread them out by making certain instruments only reciever certain channels. If you do this you basically plug your MIDI controller output to your instrument IN, then plug your instrument THRU to another instrument. The THRU signal is a duplicate of the IN signal going into the first instrument. so your second instrument when set use recieve channels not used by the first instrument, can be controlled simulatneously by the controller<br/>
+<br/>
+<br/>
+hope that wasn't too confusing.<br/>
+<br/>
+To record MIDI onto computer<br/>
+Instrument 1 (used as controller)  OUT  -&gt;   IN computer<br/>
+Instrument 2 (used as controller)  OUT  -&gt;  IN computer <br/>
+<br/>
+<br/>
+To play back from computer<br/>
+Controller OUT   -&gt;  IN   Instrument 1   THRU   -&gt; IN instrument 2<br/>
+<br/>
+if you want to get a computer to record the audio of what you've recorded as MIDI from your MIDI controller(s), you'll need to feed the MIDI OUT from computer to the instruments as illustrated above and then feed the audio outputs of the instruments back to the audio inputs of the computer.</div>
+<!-- / message -->
+</td></div>
+  </div>
+  
+</article>
+
+</main>
+<footer>ChristianGuitar.org archive · 2004–2016 · Built with CGRchive</footer>
+</body>
+</html>

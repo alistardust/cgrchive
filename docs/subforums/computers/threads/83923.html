@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CGR — ChristianGuitar.org Archive</title>
+  <style>
+    :root {
+      --color-bg: #f5f0e8;
+      --color-surface: #ffffff;
+      --color-accent: #7b4f2e;
+      --color-text: #2c1a0e;
+      --color-muted: #8a7060;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Georgia, serif; background: var(--color-bg); color: var(--color-text); line-height: 1.6; }
+    a { color: var(--color-accent); }
+    a:hover { text-decoration: underline; }
+    header { background: var(--color-accent); color: #fff; padding: 1rem 1.5rem; }
+    header h1 { font-size: 1.5rem; }
+    header h1 a { color: #fff; text-decoration: none; }
+    header nav a { color: #e8d5c0; margin-left: 1rem; font-size: 0.9rem; }
+    main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    footer { text-align: center; color: var(--color-muted); font-size: 0.8rem; margin: 3rem 0 1rem; }
+  </style>
+  
+</head>
+<body>
+<header>
+  <h1><a href="/index.html">CGRchive</a></h1>
+  <nav>
+    <a href="/index.html">Subforums</a>
+    <a href="/search.html">Search</a>
+  </nav>
+</header>
+<main>
+  
+<article data-pagefind-body data-pagefind-filter="subforum:Computers">
+  <h2>CGR</h2>
+  <p style="color:var(--color-muted)">
+    <a href="/subforums/computers/index.html">Computers</a>
+    · 3 posts
+  </p>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">Bryan</span></strong>
+       · 2004-09-13 00:10:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- icon and title -->
+
+
+<!-- / icon and title -->
+<!-- message -->
+<div>For some reason I can't run the setup.exe for the drivers for my print server. Whenever I double click on the file, I see the cursor change to the arrow &amp; hourglass briefly and then go back to just the error. I don't see anything pop up in the list of processes either.<br/>
+<br/>
+This also happens when I try to run the setup.exe for mysql.</div>
+<!-- / message -->
+<!-- sig -->
+<div>
+				__________________<br/>
+<center><a href="http://web.archive.org/web/20041123113059/http://blog.bryandaniel.com/index.html"><img alt="The Life of Bryan" height="67" src="http://web.archive.org/web/20041123113059im_/http://feeds.feedburner.com/TheLifeOfBryan.gif" style="border:0" width="200"/></a></center>
+</div>
+<!-- / sig -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">Bryan</span></strong>
+       · 2004-09-18 15:54:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div>bump</div>
+<!-- / message -->
+<!-- sig -->
+<div>
+				__________________<br/>
+<center><a href="http://web.archive.org/web/20041123113059/http://blog.bryandaniel.com/index.html"><img alt="The Life of Bryan" height="67" src="http://web.archive.org/web/20041123113059im_/http://feeds.feedburner.com/TheLifeOfBryan.gif" style="border:0" width="200"/></a></center>
+</div>
+<!-- / sig -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">Bryan</span></strong>
+       · 2004-10-02 17:59:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div><p></p><table align="center" bgcolor="#E0F0FF" style="border: 1px solid black;" width="96%"><tr><td><font size="1"><i>Bryan said:</i><br/>For some reason I can't run the setup.exe for the drivers for my print server. Whenever I double click on the file, I see the cursor change to the arrow &amp; hourglass briefly and then go back to just the error. I don't see anything pop up in the list of processes either.<br/>
+<br/>
+This also happens when I try to run the setup.exe for mysql.</font></td></tr></table><br/>
+ Recently I posted here and other places that I was having a problem running certain setup.exe files on Windows XP. <br/>
+<br/>
+I later learned that whenever I tried to run one of these setup.exe files ntdvm.exe would start and then immediately stop in the task manager's processes. So I found out that ntdvm.exe is part of the Windows 16-Bit Virtual Machine. I googled Windows 16-Bit Virtual Machine and found this KB article: <a href="http://web.archive.org/web/20041123113059/http://support.microsoft.com/default.aspx?scid=kb;EN-US;314106" target="_blank">http://support.microsoft.com/defaul...kb;EN-US;314106</a><br/>
+<br/>
+I did as it said and tried to run command.com. It didn't work. So I checked the two files that it mentioned. In the Config.NT I found this line: <br/>
+<br/>
+device=C:\PROGRA~1\ALWILS~1\Avast4\aswmonds.sys<br/>
+<br/>
+This is a reference to AVAST!, the anti-virus program I use. I used a REM statement on the line and then checked the Autoexec.nt file. In the autoexec.nt file I found these two lines: <br/>
+<br/>
+SET BLASTER=A220 I5 D1 P330 T3<br/>
+SET BLASTER=A0<br/>
+<br/>
+I used a REM statement on those two lines. Then to check it I went to Start --&gt; Run and typed in command.com and hit ENTER. It worked. Then I tried to load one of the setup files that was behaving badly and it worked.<br/>
+<br/>
+Then I wondered wich of the two files was the problem. So I removed the REM statements I added to the autoexec.nt file and successfully ran another setup.exe file that wasn't working before. <br/>
+<br/>
+So somehow that line in the Config.NT was causing all the problems.</div>
+<!-- / message -->
+<!-- sig -->
+<div>
+				__________________<br/>
+<center><a href="http://web.archive.org/web/20041123113059/http://blog.bryandaniel.com/index.html"><img alt="The Life of Bryan" height="67" src="http://web.archive.org/web/20041123113059im_/http://feeds.feedburner.com/TheLifeOfBryan.gif" style="border:0" width="200"/></a></center>
+</div>
+<!-- / sig -->
+</td></div>
+  </div>
+  
+</article>
+
+</main>
+<footer>ChristianGuitar.org archive · 2004–2016 · Built with CGRchive</footer>
+</body>
+</html>

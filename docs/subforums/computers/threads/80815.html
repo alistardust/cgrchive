@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CGR — ChristianGuitar.org Archive</title>
+  <style>
+    :root {
+      --color-bg: #f5f0e8;
+      --color-surface: #ffffff;
+      --color-accent: #7b4f2e;
+      --color-text: #2c1a0e;
+      --color-muted: #8a7060;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Georgia, serif; background: var(--color-bg); color: var(--color-text); line-height: 1.6; }
+    a { color: var(--color-accent); }
+    a:hover { text-decoration: underline; }
+    header { background: var(--color-accent); color: #fff; padding: 1rem 1.5rem; }
+    header h1 { font-size: 1.5rem; }
+    header h1 a { color: #fff; text-decoration: none; }
+    header nav a { color: #e8d5c0; margin-left: 1rem; font-size: 0.9rem; }
+    main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    footer { text-align: center; color: var(--color-muted); font-size: 0.8rem; margin: 3rem 0 1rem; }
+  </style>
+  
+</head>
+<body>
+<header>
+  <h1><a href="/index.html">CGRchive</a></h1>
+  <nav>
+    <a href="/index.html">Subforums</a>
+    <a href="/search.html">Search</a>
+  </nav>
+</header>
+<main>
+  
+<article data-pagefind-body data-pagefind-filter="subforum:Computers">
+  <h2>CGR</h2>
+  <p style="color:var(--color-muted)">
+    <a href="/subforums/computers/index.html">Computers</a>
+    · 6 posts
+  </p>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">BurntHombre</span></strong>
+       · 2004-07-23 14:03:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- icon and title -->
+
+
+<!-- / icon and title -->
+<!-- message -->
+<div>Yesterday, after rebooting my computer and getting to the desktop, ZoneAlarm popped up a message saying "baydchbf.exe is trying to get access to the network."  The destination IP it showed was 0.0.0.0, and ZA showed it as the first time baydchbf.exe had tried to access the network.<br/>
+<br/>
+I googled baydchbf.exe and came up with zero results.  Strange.  Then I searched on my hard drives for a file named baydchbf.exe.  Again, no results.  Next I searched the registry and found one entry for baydchbf.exe under something like "BrowserToolbar" -- sorry, I don't have the exact path in the registry.<br/>
+<br/>
+Anyway, I use Firefox with no extensions or additions, so I felt comfortable deleting the registry entry for baydchbf.exe.  After all, I've been running Firefox for weeks and have never been confronted with this little executable.  Then I ran AdAware and Spybot for good measure, just to make sure I was clean.<br/>
+<br/>
+Next time I rebooted my computer, I again got a message from ZA asking for permission for baydchbf.exe to access the network (this message pops up as soon as I hit the desktop, before I interact with the computer at all).  This time I searched the hard drives and the registry and came up with no results.<br/>
+<br/>
+What the heck?  Anybody have any idea what this is?  How is it possible for a program that seemingly doesn't exist on my hard drive to try and access the network anyway??</div>
+<!-- / message -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">PatrickStar4491</span></strong>
+       · 2004-07-23 18:24:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div>That's probably spyware. I'll give you links to three programs that I use. All three are good, free programs. Be sure to update them before you run them.<br/>
+<br/>
+<br/>
+<a href="http://web.archive.org/web/20041123112352/http://www.download.com/3000-2144-10045910.html?part=69274&amp;subj=dlpage&amp;tag=button" target="_blank">Ad-aware</a><br/>
+<a href="http://web.archive.org/web/20041123112352/http://www.download.com/Spybot-Search-Destroy/3000-8022-10289035.html?tag=lst-0-3" target="_blank">Spybot S&amp;D</a><br/>
+<a href="http://web.archive.org/web/20041123112352/http://www.download.com/SpywareBlaster/3000-8022-10227910.html?tag=lst-0-1" target="_blank">SpywareBlaster </a>(Prevents Spyware)<br/>
+<br/>
+Patrick</div>
+<!-- / message -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">Ryan</span></strong>
+       · 2004-07-23 18:40:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div>He said he ran Spybot and AdAware and is still having the problem...<br/>
+<br/>
+I guess you've looked in the common places in registry(HKLM\Software\Microsoft\Windows\Run and HKCU\Software\Microsoft\Windows\Run), in the Startup folders (All Users and your profile), and in the services console (or HKLM\System\CurrentControlSet\Services) to look for odd programs starting up with the computer.  It does seem a little odd that the program had only one instance in the registry, but you could look for suspicious programs just to make sure.<br/>
+<br/>
+Does the program appear in the process list in Task Manager?  If so, you can check to see which user is causing it to run.<br/>
+<br/>
+You could try logging in using the Administrator account and checking in the processes to see if the program is running in that account.  If it isn't, you can narrow your search for it down to your account exclusively.<br/>
+<br/>
+Not finding it with a search sounds odd.  I'm pretty sure you would have turned on the options to search hidden and system files, etc. <img alt="" border="0" class="inlineimg" src="/web/20041123112352im_/http://www.christianguitar.org/forums/images/smilies/smile.gif" title="Normal - Smile"/>  I guess you could search around in the Windows directory and the system folders manually.<br/>
+<br/>
+Sorry I couldn't help more, these are just some ideas I had.  <img alt="" border="0" class="inlineimg" src="/web/20041123112352im_/http://www.christianguitar.org/forums/images/smilies/slant.gif" title="Unsure"/></div>
+<!-- / message -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">BurntHombre</span></strong>
+       · 2004-07-23 20:12:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div>You nailed it, Ryan.  Yes, the process was running in the task manager under my user account.  Plus, the baydchbf.exe file <i>was </i>in the system32 folder.  I'm embarrassed to say that I didn't realize the default search settings aren't set to include system folders and hidden files and folders.  Once I included those in the search parameters, I found it.<br/>
+<br/>
+So I'm deleting the file now, and hopefully that'll be the end of it.  I didn't see any references in the Startup folder or services.msc.  We'll see what happens.<br/>
+<br/>
+The weirdest thing to me is that this filename doesn't turn up on google at all.  Anyway, thanks for your help!</div>
+<!-- / message -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">PatrickStar4491</span></strong>
+       · 2004-07-23 20:26:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div><p></p><table align="center" bgcolor="#E0F0FF" style="border: 1px solid black;" width="96%"><tr><td><font size="1"><i>Ryan said:</i><br/>He said he ran Spybot and AdAware and is still having the problem...</font></td></tr></table><p></p><table align="center" bgcolor="#E0F0FF" style="border: 1px solid black;" width="96%"><tr><td><font size="1"><i>BurntHombre said:</i><br/>Then I ran AdAware and Spybot for good measure, just to make sure I was clean.</font></td></tr></table> <br/>
+Woops! I missed that.</div>
+<!-- / message -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">JerryLove</span></strong>
+       · 2004-07-24 04:54:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div>Many virui do random renamings of their executables to avoid detection. Because of that, it may not show up on a search on notron or mcaffee's sites.</div>
+<!-- / message -->
+<!-- sig -->
+<div>
+				__________________<br/>
+				Jerry FAQ - http://www.christianguitar.org/forums/showthread.php?t=22894<br/>
+<br/>
+Discussion 101 - http://www.christianguitar.org/forums/showthread.php?t=30548
+			</div>
+<!-- / sig -->
+</td></div>
+  </div>
+  
+</article>
+
+</main>
+<footer>ChristianGuitar.org archive · 2004–2016 · Built with CGRchive</footer>
+</body>
+</html>

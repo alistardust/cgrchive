@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CGR — ChristianGuitar.org Archive</title>
+  <style>
+    :root {
+      --color-bg: #f5f0e8;
+      --color-surface: #ffffff;
+      --color-accent: #7b4f2e;
+      --color-text: #2c1a0e;
+      --color-muted: #8a7060;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Georgia, serif; background: var(--color-bg); color: var(--color-text); line-height: 1.6; }
+    a { color: var(--color-accent); }
+    a:hover { text-decoration: underline; }
+    header { background: var(--color-accent); color: #fff; padding: 1rem 1.5rem; }
+    header h1 { font-size: 1.5rem; }
+    header h1 a { color: #fff; text-decoration: none; }
+    header nav a { color: #e8d5c0; margin-left: 1rem; font-size: 0.9rem; }
+    main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    footer { text-align: center; color: var(--color-muted); font-size: 0.8rem; margin: 3rem 0 1rem; }
+  </style>
+  
+</head>
+<body>
+<header>
+  <h1><a href="/index.html">CGRchive</a></h1>
+  <nav>
+    <a href="/index.html">Subforums</a>
+    <a href="/search.html">Search</a>
+  </nav>
+</header>
+<main>
+  
+<article data-pagefind-body data-pagefind-filter="subforum:Computers">
+  <h2>CGR</h2>
+  <p style="color:var(--color-muted)">
+    <a href="/subforums/computers/index.html">Computers</a>
+    · 10 posts
+  </p>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">GMartin2R</span></strong>
+       · 2004-05-29 05:17:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- icon and title -->
+
+
+<!-- / icon and title -->
+<!-- message -->
+<div>ok thsi one has me stumped... the most ironic thing is that even if i copy the exact source code into fp it comes up different than it does online. anyhow my question is this: how is what's being done here with the text flowing around the box on the left side possible? everything i've seen requires contruction of a table to have two items side by side like that, but in this case this is either a dymanic table or something like that because the text automatically wraps around the side box when you change resolutions. what i'm wanting is to have a nav box locked to the right side of the page and have the text flow around it like it's doing there. usually the source code woudl be helplful but in this case it's not helping any. at least not for what i know of html and coding...</div>
+<!-- / message -->
+<!-- attachments -->
+<div style="padding:6px">
+<fieldset class="fieldset">
+<legend>Attached Thumbnails</legend>
+<div style="padding:3px">
+<a href="attachment.php?s=6749f55ad5b3bf0343f044e40e3fd36d&amp;attachmentid=35437"><img alt="Click image for larger version
+
+Name:  Clipboard02.jpg
+Views: 22
+Size:  66.3 KB" border="0" class="thumbnail" src="/web/20041123111813im_/http://www.christianguitar.org/forums/attachment.php?s=6749f55ad5b3bf0343f044e40e3fd36d&amp;attachmentid=35437&amp;stc=1&amp;thumb=1"/></a>
+ 
+					</div>
+</fieldset>
+</div>
+<!-- / attachments -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">Jay Tea</span></strong>
+       · 2004-05-29 06:42:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div>Welcome to CSS (Cascading Style Sheets). There are some pretty cool positioning tricks you can do with it. The most indepth place to learn about CSS is <a href="http://web.archive.org/web/20041123111813/http://www.w3.org/" target="_blank">www.w3.org</a> , but <a href="http://web.archive.org/web/20041123111813/http://www.brainjar.com/" target="_blank">www.brainjar.com</a> has pretty good starter resources.<br/>
+<br/>
+The reason the code didn't help you is because the relevant information is probably in a separate .css file that's linked to in the header of the .html file. You could try viewing source to get the name of the file, and then typing the .css filename in your browswer address bar. But I'll hazard a guess....<br/>
+<br/>
+The html file probably looks like....<br/>
+<div style="margin:20px; margin-top:5px">
+
+<pre class="alt2" style="margin:0px; padding:6px; border:1px inset; width:640px; height:66px; overflow:auto"><div dir="ltr" style="text-align:left;">
+<font color="#000080">&lt;div class=littlebox&gt;</font>I am a little box on the right.<font color="#000080">&lt;/div&gt;</font>
+<font color="#000080">&lt;div class=maintext&gt;</font>I am lots and lots and lots and lots and lots and lots and lots and lots of text. I also wrap around the littlebox. Yay for me!<font color="#000080">&lt;/div&gt;</font></div></pre>
+</div><br/>
+And the .css file probably looks like this:<br/>
+<div style="margin:20px; margin-top:5px">
+
+<pre class="alt2" style="margin:0px; padding:6px; border:1px inset; width:640px; height:50px; overflow:auto"><div dir="ltr" style="text-align:left;">
+div.littlebox{float:right;}</div></pre>
+</div></div>
+<!-- / message -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">GMartin2R</span></strong>
+       · 2004-05-29 06:54:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div>oh ok. i've so far had to use 1 other CSS script to do what i was after but for that one i had to only copy it and make a few minor modifications that i could figure out.<br/>
+<br/>
+will make it a point to look into those websites though... i'm trying to piece my website together as much as i can by manually coding it so i think i've picked up quite a bit from doing this. been a good exercise if absolutely nothing else.<br/>
+<br/>
+and another question... if i were using a script that was asp adn my host didnt support that would that result in an error 404 when i attemtped to execute the script?</div>
+<!-- / message -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">Jay Tea</span></strong>
+       · 2004-05-29 07:05:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div>I'm not positive, but I'm pretty your host would still serve the page, it's just that you would see the ASP code printed as plain text on your page.</div>
+<!-- / message -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">GMartin2R</span></strong>
+       · 2004-05-30 02:19:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div>hmm ok. guess it must be something on my end then. i'll have to check that once i get all the pages uploaded. maybe testing them independent of my server is part of if not all of the problem...<br/>
+<br/>
+<br/>
+i took some tiem to run through at least the brain jar one and i think i have some of the general idea but how exactly would i go about doing what i want to do? the things that were talked about made sense but didnt really help me much in what i'm after here.<br/>
+<br/>
+here's the main page that i thought would enable me to figure out what i need to do.<br/>
+<a href="http://web.archive.org/web/20041123111813/http://www.stunicholls.myby.co.uk/layouts/bodyfix.html" target="_blank">http://www.stunicholls.myby.co.uk/layouts/bodyfix.html</a><br/>
+unfortunitely i'm just about as lost though i can figure out a few lines but tha'ts about it... a few lines...</div>
+<!-- / message -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">Jay Tea</span></strong>
+       · 2004-05-30 06:08:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div><p></p><table align="center" bgcolor="#E0F0FF" style="border: 1px solid black;" width="96%"><tr><td><font size="1"><i>GMartin2R said:</i><br/>i took some tiem to run through at least the brain jar one and i think i have some of the general idea but how exactly would i go about doing what i want to do? the things that were talked about made sense but didnt really help me much in what i'm after here.</font></td></tr></table><br/>
+<br/>
+Did you read the "CSS Positioning" tutorial, particularly the section on floats? As far as I can tell, that's exactly what you want to do.<br/>
+<br/>
+<p></p><table align="center" bgcolor="#E0F0FF" style="border: 1px solid black;" width="96%"><tr><td><font size="1"><br/>
+here's the main page that i thought would enable me to figure out what i need to do.<br/>
+<a href="http://web.archive.org/web/20041123111813/http://www.stunicholls.myby.co.uk/layouts/bodyfix.html" target="_blank">http://www.stunicholls.myby.co.uk/layouts/bodyfix.html</a><br/>
+unfortunitely i'm just about as lost though i can figure out a few lines but tha'ts about it... a few lines...</font></td></tr></table><br/>
+<br/>
+Like, did you not understand the tags they were using? If you could give specific examples of what you don't understand, I can see if I do, and then explain it.</div>
+<!-- / message -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">GMartin2R</span></strong>
+       · 2004-05-31 01:53:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div>hmm yea ironically i did miss that one. i went back and read it earlier today. later on i'm going to go back to it and see what i can come up with. i'll be back if i run into anythign else...</div>
+<!-- / message -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">GMartin2R</span></strong>
+       · 2004-06-01 03:35:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div>well i figured it out. actually part of what i was running into was exactly how to write thing out. what i needed was a way that i could change things and see how it worked. i think it's w3schools.com was really helpful in that aspect. gave me something that i could test. actually for most of the scripts they've got in there they've got something that allows you to test out thescript and see how it works. thought that was helpful. anyhow think i got it...</div>
+<!-- / message -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">GMartin2R</span></strong>
+       · 2004-06-09 02:45:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div>ok another question... i've been doing some playing around with border styles and now i'm wondering, do the borders always have to be square, or is it possible to have a rounded edge? i'm thinking about a mouseover deal normally uses javascript and i think 2 images. just wondering if that were possible. <br/>
+<br/>
+oh and can script languages be mixed to control elements with it? another nav system that i'm uses uses javascript for a pull out effect. on that i'm working on creating a nav system based on a button look, but i'd like to have some space between buttons and not have them touching each other vertically as they are now. <a href="http://web.archive.org/web/20041123111813/http://resources.bravenet.com/scripts_archive/javascript_dhtml/menus/slidein_horizontal">here's the basic script that i'm working from</a> with a few changes. adding an a:active to the link section is really the main one. but i'd like to have a space between the site names but cant figure that one out. would i need to get into javascript to be able to change that one?</div>
+<!-- / message -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">Jay Tea</span></strong>
+       · 2004-06-09 15:34:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div><p></p><table align="center" bgcolor="#E0F0FF" style="border: 1px solid black;" width="96%"><tr><td><font size="1"><i>GMartin2R said:</i><br/>ok another question... i've been doing some playing around with border styles and now i'm wondering, do the borders always have to be square, or is it possible to have a rounded edge? i'm thinking about a mouseover deal normally uses javascript and i think 2 images. just wondering if that were possible. </font></td></tr></table><br/>
+<br/>
+To the best of my knowledge, it's not possible. You might be able to overlap a bunch of div's of different sizes to create a rounded effect.<br/>
+<br/>
+Heck, <a href="http://web.archive.org/web/20041123111813/http://www.w3.org/TR/css3-border/#the-border-radius" target="_blank">what do I know?</a> Edit: that's CSS 3.1, which is not official yet, and not well supported. I think IE 6 won't do it. Here's a <a href="http://web.archive.org/web/20041123111813/http://www.designdetector.com/tips/3DBorderDemo2.html" target="_blank">fun link, too.</a> <br/>
+<br/>
+<p></p><table align="center" bgcolor="#E0F0FF" style="border: 1px solid black;" width="96%"><tr><td><font size="1"><br/>
+oh and can script languages be mixed to control elements with it?</font></td></tr></table><br/>
+<br/>
+To some extent, yes. If you're talking server-side scripting (PHP, ASP, JSP), then you can have a site made up of multiple pages, and each page can be a different script language. Each page must be the same, though. If you're talking client-side scripting (JavaScript, VBScript), you can mix the two on one page, but not within one function. [/quote]<br/>
+<p></p><table align="center" bgcolor="#E0F0FF" style="border: 1px solid black;" width="96%"><tr><td><font size="1"> another nav system that i'm uses uses javascript for a pull out effect. on that i'm working on creating a nav system based on a button look, but i'd like to have some space between buttons and not have them touching each other vertically as they are now. <a href="http://web.archive.org/web/20041123111813/http://resources.bravenet.com/scripts_archive/javascript_dhtml/menus/slidein_horizontal">here's the basic script that i'm working from</a> with a few changes. adding an a:active to the link section is really the main one. but i'd like to have a space between the site names but cant figure that one out. would i need to get into javascript to be able to change that one?</font></td></tr></table><br/>
+<br/>
+I'll look at this later if I get a chance, but probably, yes.</div>
+<!-- / message -->
+</td></div>
+  </div>
+  
+</article>
+
+</main>
+<footer>ChristianGuitar.org archive · 2004–2016 · Built with CGRchive</footer>
+</body>
+</html>

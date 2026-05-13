@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CGR: Center Current Window using Javascript — ChristianGuitar.org Archive</title>
+  <style>
+    :root {
+      --color-bg: #f5f0e8;
+      --color-surface: #ffffff;
+      --color-accent: #7b4f2e;
+      --color-text: #2c1a0e;
+      --color-muted: #8a7060;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Georgia, serif; background: var(--color-bg); color: var(--color-text); line-height: 1.6; }
+    a { color: var(--color-accent); }
+    a:hover { text-decoration: underline; }
+    header { background: var(--color-accent); color: #fff; padding: 1rem 1.5rem; }
+    header h1 { font-size: 1.5rem; }
+    header h1 a { color: #fff; text-decoration: none; }
+    header nav a { color: #e8d5c0; margin-left: 1rem; font-size: 0.9rem; }
+    main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    footer { text-align: center; color: var(--color-muted); font-size: 0.8rem; margin: 3rem 0 1rem; }
+  </style>
+  
+</head>
+<body>
+<header>
+  <h1><a href="/index.html">CGRchive</a></h1>
+  <nav>
+    <a href="/index.html">Subforums</a>
+    <a href="/search.html">Search</a>
+  </nav>
+</header>
+<main>
+  
+<article data-pagefind-body data-pagefind-filter="subforum:Computers">
+  <h2>CGR: Center Current Window using Javascript</h2>
+  <p style="color:var(--color-muted)">
+    <a href="/subforums/computers/index.html">Computers</a>
+    · 5 posts
+  </p>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">Phil</span></strong>
+       · 2002-07-27 13:17:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- icon and title -->
+
+
+<!-- / icon and title -->
+<!-- message -->
+<div>I've found a bunch of stuff online about opening a new window that is centered... but I want to center a current window (that is a popup, but I want to center it from within the page).  I know how to resize from within the page.  How do I center it?</div>
+<!-- / message -->
+<!-- sig -->
+<div>
+				__________________<br/>
+				-Phil Freo<br/>
+<a href="http://web.archive.org/web/20060501014417/http://www.philfreo.com/" target="_blank">Christian Website Development</a><br/>
+fillup07@hotmail.com
+			</div>
+<!-- / sig -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">Phil</span></strong>
+       · 2002-07-27 13:22:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div>Oh, and I'd also like to know how to take away the scrollbars, toolbars, statusbar, etc of the current window.<br/>
+<br/>
+BTW, this is the code I use (and it works) to resize the window.  I want to add on to it to do the other stuff as well:<br/>
+<div style="margin:20px; margin-top:5px">
+
+<div class="alt2" style="margin:0px; padding:6px; border:1px inset; width:640px; height:66px; overflow:auto">
+<code style="white-space:nowrap">
+<div dir="ltr" style="text-align:left;">
+<!-- php buffer start --><code><font color="#000000">
+<font color="#0000BB"> </font><font color="#007700">&lt;</font><font color="#0000BB">script language</font><font color="#007700">=</font><font color="#DD0000">"JavaScript"</font><font color="#007700">&gt;
+<br/></font><font color="#0000BB">window</font><font color="#007700">.</font><font color="#0000BB">resizeTo</font><font color="#007700">(</font><font color="#0000BB">500</font><font color="#007700">,</font><font color="#0000BB">100</font><font color="#007700">)
+<br/></font><font color="#0000BB">&lt;/script&gt;</font>
+<br/></font>
+</code><!-- php buffer end -->
+</div>
+</code>
+</div>
+</div></div>
+<!-- / message -->
+<!-- sig -->
+<div>
+				__________________<br/>
+				-Phil Freo<br/>
+<a href="http://web.archive.org/web/20060501014417/http://www.philfreo.com/" target="_blank">Christian Website Development</a><br/>
+fillup07@hotmail.com
+			</div>
+<!-- / sig -->
+<!-- edit note -->
+
+<!-- / edit note -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">Phil</span></strong>
+       · 2002-07-27 14:13:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div>Okay, I played around and I got this:<br/>
+<br/>
+<br/>
+<div style="margin:20px; margin-top:5px">
+
+<div class="alt2" style="margin:0px; padding:6px; border:1px inset; width:640px; height:146px; overflow:auto">
+<code style="white-space:nowrap">
+<div dir="ltr" style="text-align:left;">
+<!-- php buffer start --><code><font color="#000000">
+<font color="#0000BB"> </font><font color="#007700">&lt;</font><font color="#0000BB">script language</font><font color="#007700">=</font><font color="#DD0000">"JavaScript"</font><font color="#007700">&gt;
+<br/>var </font><font color="#0000BB">w </font><font color="#007700">= </font><font color="#0000BB">500
+<br/></font><font color="#007700">var </font><font color="#0000BB">h </font><font color="#007700">= </font><font color="#0000BB">200
+<br/>window</font><font color="#007700">.</font><font color="#0000BB">resizeTo</font><font color="#007700">(</font><font color="#0000BB">w</font><font color="#007700">,</font><font color="#0000BB">h</font><font color="#007700">)
+<br/>var </font><font color="#0000BB">winl </font><font color="#007700">= (</font><font color="#0000BB">screen</font><font color="#007700">.</font><font color="#0000BB">width </font><font color="#007700">- </font><font color="#0000BB">w</font><font color="#007700">) / </font><font color="#0000BB">2</font><font color="#007700">;
+<br/>var </font><font color="#0000BB">wint </font><font color="#007700">= (</font><font color="#0000BB">screen</font><font color="#007700">.</font><font color="#0000BB">height </font><font color="#007700">- </font><font color="#0000BB">h</font><font color="#007700">) / </font><font color="#0000BB">2</font><font color="#007700">;
+<br/></font><font color="#0000BB">window</font><font color="#007700">.</font><font color="#0000BB">moveTo</font><font color="#007700">(</font><font color="#0000BB">winl</font><font color="#007700">,</font><font color="#0000BB">wint</font><font color="#007700">)
+<br/></font><font color="#0000BB">&lt;/script&gt;</font>
+<br/></font>
+</code><!-- php buffer end -->
+</div>
+</code>
+</div>
+</div><br/>
+I think that works correctly. If it doesn't, please let me know what is right.<br/>
+<br/>
+Now, I just want to know how (if possible) to get rid of the Status bar, Scroll bars, and Tool bars from the current window. Please help!</div>
+<!-- / message -->
+<!-- sig -->
+<div>
+				__________________<br/>
+				-Phil Freo<br/>
+<a href="http://web.archive.org/web/20060501014417/http://www.philfreo.com/" target="_blank">Christian Website Development</a><br/>
+fillup07@hotmail.com
+			</div>
+<!-- / sig -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">3e3c3e</span></strong>
+       · 2002-07-29 07:20:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div><p></p><table align="center" bgcolor="#E0F0FF" style="border: 1px solid black;" width="96%"><tr><td><font size="1"><i>Originally posted by Phil </i><br/>
+<b>Okay, I played around and I got this:<br/>
+Now, I just want to know how (if possible) to get rid of the Status bar, Scroll bars, and Tool bars from the current window. Please help! </b></font></td></tr></table><br/>
+<br/>
+The window should have these properties:<br/>
+<div style="margin:20px; margin-top:5px">
+
+<div class="alt2" style="margin:0px; padding:6px; border:1px inset; width:640px; height:66px; overflow:auto">
+<code style="white-space:nowrap">
+<div dir="ltr" style="text-align:left;">
+<!-- php buffer start --><code><font color="#000000">
+<font color="#0000BB"> resizable </font><font color="#007700">= </font><font color="#0000BB">0
+<br/>scrollbars</font><font color="#007700">= </font><font color="#0000BB">0
+<br/>menubar </font><font color="#007700">= </font><font color="#0000BB">0 
+<br/></font>
+</font>
+</code><!-- php buffer end -->
+</div>
+</code>
+</div>
+</div><br/>
+<br/>
+If you set them to 0, then the will not show.  I usually do this when I open the Pop-Up.<br/>
+<br/>
+-3e3c3e</div>
+<!-- / message -->
+<!-- sig -->
+<div>
+				__________________<br/>
+<center><font size="-3">| <a href="http://web.archive.org/web/20060501014417/http://www.christianguitar.org/forums/showthread.php?t=42333">Journal</a> | <a href="http://web.archive.org/web/20060501014417/http://3e3c3e.com/" target="_new">3e3c3e.com</a> |</font><br/>
+<img src="http://web.archive.org/web/20060501014417im_/http://www.assortedthoughts.com/images/3e3c3esig.gif"/><br/>
+<!--<a href="http://www.christianguitar.org/forums/showthread.php?t=96117"><img src="http://www.christianguitar.org/forums/attachment.php?attachmentid=47775" border="0"></a><br />
+<a href="http://www.christianguitar.org/forums/showthread.php?t=72373"><img src="http://whatpulse.afraid.org/sig/3e3c3e.png" border="0"></a>--></center>
+</div>
+<!-- / sig -->
+</td></div>
+  </div>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">Phil</span></strong>
+       · 2002-07-29 07:43:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- message -->
+<div>I already figured it out.  Here's is my entire ASP function... (very helpful to me)<br/>
+<br/>
+<div style="margin:20px; margin-top:5px">
+
+<div class="alt2" style="margin:0px; padding:6px; border:1px inset; width:640px; height:258px; overflow:auto">
+<code style="white-space:nowrap">
+<div dir="ltr" style="text-align:left;">
+<!-- php buffer start --><code><font color="#000000">
+<font color="#0000BB"> </font><font color="#007700">&lt;%
+<br/>function </font><font color="#0000BB">popup</font><font color="#007700">(</font><font color="#0000BB">page</font><font color="#007700">)
+<br/>if </font><font color="#0000BB">right</font><font color="#007700">(</font><font color="#0000BB">page</font><font color="#007700">,</font><font color="#0000BB">4</font><font color="#007700">) &lt;&gt; </font><font color="#DD0000">".asp" </font><font color="#0000BB">then page </font><font color="#007700">= </font><font color="#0000BB">page </font><font color="#007700">&amp; </font><font color="#DD0000">".asp"
+<br/></font><font color="#0000BB">page </font><font color="#007700">= </font><font color="#DD0000">"/popups/" </font><font color="#007700">&amp; </font><font color="#0000BB">page
+<br/>
+<br/>
+<br/>w </font><font color="#007700">= </font><font color="#0000BB">500
+<br/>h </font><font color="#007700">= </font><font color="#0000BB">150
+<br/>
+<br/>popupvar </font><font color="#007700">= </font><font color="#DD0000">"window.open('" </font><font color="#007700">&amp; </font><font color="#0000BB">page </font><font color="#007700">&amp; </font><font color="#DD0000">"', 'popup', '"
+<br/></font><font color="#0000BB">popupvar </font><font color="#007700">= </font><font color="#0000BB">popupvar </font><font color="#007700">&amp; </font><font color="#DD0000">"width=" </font><font color="#007700">&amp; </font><font color="#0000BB">w </font><font color="#007700">&amp; </font><font color="#DD0000">",height=" </font><font color="#007700">&amp; </font><font color="#0000BB">h </font><font color="#007700">&amp; </font><font color="#DD0000">",left=' +((screen.width-" </font><font color="#007700">&amp; </font><font color="#0000BB">w </font><font color="#007700">&amp; </font><font color="#DD0000">")/2) +',top=' +((screen.height-" </font><font color="#007700">&amp; </font><font color="#0000BB">h </font><font color="#007700">&amp; </font><font color="#DD0000">")/2) +''); return false;"
+<br/></font><font color="#0000BB">popup </font><font color="#007700">= </font><font color="#0000BB">popupvar
+<br/>
+<br/>end </font><font color="#007700">function
+<br/>%&gt; 
+<br/></font><font color="#0000BB"></font>
+</font>
+</code><!-- php buffer end -->
+</div>
+</code>
+</div>
+</div> <br/>
+And I call it by using:<br/>
+<div style="margin:20px; margin-top:5px">
+
+<div class="alt2" style="margin:0px; padding:6px; border:1px inset; width:640px; height:34px; overflow:auto">
+<code style="white-space:nowrap">
+<div dir="ltr" style="text-align:left;">
+<!-- php buffer start --><code><font color="#000000">
+<font color="#0000BB"> </font><font color="#007700">&lt;</font><font color="#0000BB">a href</font><font color="#007700">=</font><font color="#DD0000">"Wet and Wild" </font><font color="#0000BB">onclick</font><font color="#007700">=</font><font color="#DD0000">"&lt;%=popup("</font><font color="#0000BB">wetnwild</font><font color="#DD0000">")%&gt;"</font><font color="#007700">&gt;</font><font color="#0000BB">Wet n Wild</font><font color="#007700">&lt;/</font><font color="#0000BB">a</font><font color="#007700">&gt; 
+<br/></font><font color="#0000BB"></font>
+</font>
+</code><!-- php buffer end -->
+</div>
+</code>
+</div>
+</div><br/>
+<br/>
+This function uses ASP to call the Javascript code to open a popup.  It centers the window in the screen, btw.</div>
+<!-- / message -->
+<!-- sig -->
+<div>
+				__________________<br/>
+				-Phil Freo<br/>
+<a href="http://web.archive.org/web/20060501014417/http://www.philfreo.com/" target="_blank">Christian Website Development</a><br/>
+fillup07@hotmail.com
+			</div>
+<!-- / sig -->
+</td></div>
+  </div>
+  
+</article>
+
+</main>
+<footer>ChristianGuitar.org archive · 2004–2016 · Built with CGRchive</footer>
+</body>
+</html>

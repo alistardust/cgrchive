@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CGR: ASP.NET Rapid Evaluation Online — ChristianGuitar.org Archive</title>
+  <style>
+    :root {
+      --color-bg: #f5f0e8;
+      --color-surface: #ffffff;
+      --color-accent: #7b4f2e;
+      --color-text: #2c1a0e;
+      --color-muted: #8a7060;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Georgia, serif; background: var(--color-bg); color: var(--color-text); line-height: 1.6; }
+    a { color: var(--color-accent); }
+    a:hover { text-decoration: underline; }
+    header { background: var(--color-accent); color: #fff; padding: 1rem 1.5rem; }
+    header h1 { font-size: 1.5rem; }
+    header h1 a { color: #fff; text-decoration: none; }
+    header nav a { color: #e8d5c0; margin-left: 1rem; font-size: 0.9rem; }
+    main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    footer { text-align: center; color: var(--color-muted); font-size: 0.8rem; margin: 3rem 0 1rem; }
+  </style>
+  
+</head>
+<body>
+<header>
+  <h1><a href="/index.html">CGRchive</a></h1>
+  <nav>
+    <a href="/index.html">Subforums</a>
+    <a href="/search.html">Search</a>
+  </nav>
+</header>
+<main>
+  
+<article data-pagefind-body data-pagefind-filter="subforum:Computers">
+  <h2>CGR: ASP.NET Rapid Evaluation Online</h2>
+  <p style="color:var(--color-muted)">
+    <a href="/subforums/computers/index.html">Computers</a>
+    · 1 posts
+  </p>
+  
+  <div style="margin:1.5rem 0;padding:1rem;background:var(--color-surface);border-radius:var(--radius);border-left:3px solid var(--color-accent)">
+    <div style="margin-bottom:0.5rem;color:var(--color-muted);font-size:0.85rem">
+      <strong><span data-pagefind-meta="author">Bryan</span></strong>
+       · 2004-01-25 11:51:00
+      
+    </div>
+    <div><td class="alt1">
+<!-- icon and title -->
+
+
+<!-- / icon and title -->
+<!-- message -->
+<div>Ok, so I decided to learn ASP.net today.  And I've been going through this rapid evalution online.<br/>
+<br/>
+ Here is the link:  <a href="http://web.archive.org/web/20060427015257/http://www.gotdotnet.com/team/vsrapideval/VBWeb/1_1.aspx" target="_blank">http://www.gotdotnet.com/team/vsrap.../VBWeb/1_1.aspx</a><br/>
+<br/>
+ And so I go through the tutorial and try to run the webpage. I get this error:<br/>
+<br/>
+<b>Server Error in '/WebApplication1' Application.</b><br/>
+<br/>
+<b> <i>Object reference not set to an instance of an object.</i> </b><br/>
+<br/>
+<font face="Arial, Helvetica, Geneva, SunSans-Regular, sans-serif"> <b> Description: </b>An unhandled exception occurred during the execution of the current web request. Please review the stack trace for more information about the error and where it originated in the code. <br/>
+<br/>
+<b> Exception Details: </b>System.NullReferenceException: Object reference not set to an instance of an object.<br/>
+<br/>
+<b>Source Error:</b> <br/>
+<br/>
+<table bgcolor="#ffffcc" width="100%"> <tbody><tr> <td> <code></code><br/>
+<br/>
+Line 34:         dsOrders.ReadXml(Server.MapPath("CustOrder.xml"))<br/>
+Line 35:         If Not IsPostBack Then<br/>
+<font color="red">Line 36:             ddlCustomers.DataBind()<br/>
+</font>Line 37:             txtStartDate.Text = OrderDateStart.SelectedDate.ToShortDateString<br/>
+Line 38:             txtEndDate.Text = OrderDateEnd.SelectedDate.ToShortDateString                    </td> </tr> </tbody></table> <br/>
+<b> Source File: </b> c:\inetpub\wwwroot\WebApplication1\WebForm1.aspx.vb<b>    Line: </b> 36             <br/>
+<br/>
+<b>Stack Trace:</b> <br/>
+<br/>
+<table bgcolor="#ffffcc" width="100%"> <tbody><tr> <td> <code></code><br/>
+<br/>
+[NullReferenceException: Object reference not set to an instance of an object.]<br/>
+   WebApplication1.WebForm1.Page_Load(Object sender, EventArgs e) in c:\inetpub\wwwroot\WebApplication1\WebForm1.aspx.vb:36<br/>
+   System.Web.UI.Control.OnLoad(EventArgs e)<br/>
+   System.Web.UI.Control.LoadRecursive()<br/>
+   System.Web.UI.Page.ProcessRequestMain()<br/>
+</td> </tr> </tbody></table> <br/>
+ <b>Version Information:</b> Microsoft .NET Framework Version:1.1.4322.573; ASP.NET Version:1.1.4322.573<br/>
+<br/>
+<br/>
+ Now, I know what the problem is, the drop down list is empty (null) and I wonder if the problem exists when I "save the dataset".<br/>
+<br/>
+ If you go to <a href="http://web.archive.org/web/20060427015257/http://www.gotdotnet.com/team/vsrapideval/VBWeb/4_3.aspx" target="_blank">step 3 of the Bind Data section</a> it tells you generate the dataset and then save the dataset.<br/>
+<br/>
+ I am able to generate the dataset by following the intructions given, but I don't know how to save the dataset.  Is there something special I have to do?  Is there some other reason I am getting this problem.  <br/>
+<br/>
+ I know the XML file has the data in it.  So the problem lies in getting the data out of the XML file and into the dataset.  <br/>
+<br/>
+ Can anybody help me with this?<br/>
+</font></div>
+<!-- / message -->
+<!-- sig -->
+<div>
+				__________________<br/>
+<center><br/>
+<table><tr><td><a href="http://web.archive.org/web/20060427015257/http://www.spreadfirefox.com/?q=affiliates&amp;id=0&amp;t=76"><img alt="Get Firefox!" border="0" src="http://web.archive.org/web/20060427015257im_/http://sfx-images.mozilla.org/affiliates/Buttons/120x60/take.gif" title="Get Firefox!"/></a></td><td><a href="http://web.archive.org/web/20060427015257/http://www.google.com/talk/" target="new"><img border="0" src="http://web.archive.org/web/20060427015257im_/http://www.google.com/talk/images/talk_logo.gif" title="Get GTalk!"/></a></td><td><a href="http://web.archive.org/web/20060427015257/http://desktop.google.com/" target="new"><img border="0" src="http://web.archive.org/web/20060427015257im_/http://desktop.google.com/images/logo_sm.gif" title="Get Google Desktop 2"/></a></td></tr></table></center>
+</div>
+<!-- / sig -->
+</td></div>
+  </div>
+  
+</article>
+
+</main>
+<footer>ChristianGuitar.org archive · 2004–2016 · Built with CGRchive</footer>
+</body>
+</html>
