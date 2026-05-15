@@ -84,3 +84,5 @@ class ExtractedPage:
     posts: list[ExtractedPost] = field(default_factory=list)
     subforum_name: str | None = None
     subforum_canonical_id: int | None = None
+    parent_subforum_name: str | None = None
+    parent_subforum_canonical_id: int | None = None

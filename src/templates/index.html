@@ -7,6 +7,7 @@
 <ul>
   {% for sf in priority_subforums %}
   <li><a href="{{ root_path }}subforums/{{ sf.slug }}/index.html">{{ sf.name }}</a>
+    {% if sf.parent_name %}<span style="color:var(--color-muted)"> ({{ sf.parent_name }})</span>{% endif %}
     <span style="color:var(--color-muted)"> — {{ sf.thread_count }} threads</span></li>
   {% endfor %}
 </ul>
@@ -16,6 +17,7 @@
 <ul>
   {% for sf in other_subforums %}
   <li><a href="{{ root_path }}subforums/{{ sf.slug }}/index.html">{{ sf.name }}</a>
+    {% if sf.parent_name %}<span style="color:var(--color-muted)"> ({{ sf.parent_name }})</span>{% endif %}
     <span style="color:var(--color-muted)"> — {{ sf.thread_count }} threads</span></li>
   {% endfor %}
 </ul>

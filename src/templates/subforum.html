@@ -23,7 +23,7 @@
 </table>
 {% if total_pages > 1 %}
 <div style="margin-top:1rem">
-  {% if page > 1 %}<a href="{{ root_path }}subforums/{{ subforum_slug }}/index-{{ page - 1 }}.html">← Previous</a> {% endif %}
+  {% if page > 1 %}<a href="{{ root_path }}subforums/{{ subforum_slug }}/{% if page == 2 %}index.html{% else %}index-{{ page - 1 }}.html{% endif %}">← Previous</a> {% endif %}
   {% if page < total_pages %}<a href="{{ root_path }}subforums/{{ subforum_slug }}/index-{{ page + 1 }}.html">Next →</a>{% endif %}
 </div>
 {% endif %}

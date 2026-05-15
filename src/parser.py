@@ -165,7 +165,9 @@ def parse_all(
             subforum_id: int | None = None
             if page.subforum_name and page.subforum_canonical_id is not None:
                 subforum_id = get_or_create_subforum(
-                    conn, page.subforum_name, page.subforum_canonical_id
+                    conn, page.subforum_name, page.subforum_canonical_id,
+                    parent_canonical_id=page.parent_subforum_canonical_id,
+                    parent_name=page.parent_subforum_name,
                 )
             thread_id = insert_thread(
                 conn, canonical_id=canon_id, title=page.thread_title,

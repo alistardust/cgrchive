@@ -33,7 +33,7 @@ _NO_BREADCRUMB_HTML = """<!DOCTYPE html><html><body>
 
 def test_extract_subforum_returns_most_specific():
     soup = BeautifulSoup(_BREADCRUMB_HTML, "lxml")
-    name, fid = _extract_subforum(soup)
+    name, fid, parent_name, parent_fid = _extract_subforum(soup)
     assert name == "Cheap Post Forum"
     assert fid == 452
 
@@ -41,22 +41,26 @@ def test_extract_subforum_returns_most_specific():
 def test_extract_subforum_excludes_markr_links():
     """The markr link should never be returned as the subforum."""
     soup = BeautifulSoup(_BREADCRUMB_HTML, "lxml")
-    name, fid = _extract_subforum(soup)
+    name, fid, _parent_name, _parent_fid = _extract_subforum(soup)
     assert fid == 452  # not the markr link
 
 
 def test_extract_subforum_nested_returns_deepest():
     soup = BeautifulSoup(_NESTED_HTML, "lxml")
-    name, fid = _extract_subforum(soup)
+    name, fid, parent_name, parent_fid = _extract_subforum(soup)
     assert name == "Relient K"
     assert fid == 77
+    assert parent_name == "Individual Artists"
+    assert parent_fid == 30
 
 
 def test_extract_subforum_no_breadcrumb_returns_none():
     soup = BeautifulSoup(_NO_BREADCRUMB_HTML, "lxml")
-    name, fid = _extract_subforum(soup)
+    name, fid, parent_name, parent_fid = _extract_subforum(soup)
     assert name is None
     assert fid is None
+    assert parent_name is None
+    assert parent_fid is None
 
 
 # ---------------------------------------------------------------------------

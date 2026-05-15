@@ -24,11 +24,18 @@ PRIORITY_SUBFORUM_NAMES = {
     "philosophy", "current events",
 }
 
+_WAYBACK_HREF_RE = re.compile(r'(href|src)="/web/')
+
 console = Console()
 
 
 def _slugify(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def _fix_wayback_links(html: str) -> str:
+    """Prepend the Wayback Machine origin to site-relative /web/ links in post bodies."""
+    return _WAYBACK_HREF_RE.sub(r'\1="https://web.archive.org/web/', html)
 
 
 def generate(
@@ -44,6 +51,7 @@ def generate(
         target: 'github-pages' uses root-relative paths; 'local' uses relative paths.
     """
     env = Environment(loader=FileSystemLoader(str(TEMPLATES_DIR)), autoescape=True)
+    env.filters["fix_wayback"] = _fix_wayback_links
     root = "/" if target == "github-pages" else ""
 
     with get_connection(db_path) as conn:
@@ -55,7 +63,7 @@ def generate(
 
 def _generate_all(conn: sqlite3.Connection, env: Environment, output_dir: Path, root: str) -> None:
     subforums = conn.execute("""
-        SELECT sf.id, sf.name,
+        SELECT sf.id, sf.name, sf.canonical_id, sf.parent_canonical_id, sf.parent_name,
                COUNT(DISTINCT t.id) AS thread_count
         FROM subforums sf
         LEFT JOIN threads t ON t.subforum_id = sf.id
@@ -63,13 +71,33 @@ def _generate_all(conn: sqlite3.Connection, env: Environment, output_dir: Path, 
         ORDER BY sf.name
     """).fetchall()
 
+    # Detect slug collisions so we can nest only the subforums that need it.
+    slug_groups: dict[str, int] = {}
+    for sf in subforums:
+        slug = _slugify(sf["name"])
+        slug_groups[slug] = slug_groups.get(slug, 0) + 1
+
+    def _full_slug(sf) -> str:
+        slug = _slugify(sf["name"])
+        if slug_groups[slug] > 1:
+            if sf["parent_name"]:
+                return f"{_slugify(sf['parent_name'])}/{slug}"
+            return f"{slug}-{sf['canonical_id']}"
+        return slug
+
     priority = [sf for sf in subforums if sf["name"].lower() in PRIORITY_SUBFORUM_NAMES]
     other = [sf for sf in subforums if sf["name"].lower() not in PRIORITY_SUBFORUM_NAMES]
 
-    priority_ctx = [{"name": sf["name"], "slug": _slugify(sf["name"]),
-                     "thread_count": sf["thread_count"]} for sf in priority]
-    other_ctx = [{"name": sf["name"], "slug": _slugify(sf["name"]),
-                  "thread_count": sf["thread_count"]} for sf in other]
+    def _sf_ctx(sf) -> dict:
+        return {
+            "name": sf["name"],
+            "slug": _full_slug(sf),
+            "parent_name": sf["parent_name"],
+            "thread_count": sf["thread_count"],
+        }
+
+    priority_ctx = [_sf_ctx(sf) for sf in priority]
+    other_ctx = [_sf_ctx(sf) for sf in other]
 
     # index.html
     tmpl = env.get_template("index.html")
@@ -87,13 +115,12 @@ def _generate_all(conn: sqlite3.Connection, env: Environment, output_dir: Path, 
 
     # Per-subforum pages
     for sf in track(subforums, description="Generating subforums...", console=console):
-        _generate_subforum(conn, env, output_dir, root, sf)
+        _generate_subforum(conn, env, output_dir, root, sf, _full_slug(sf))
 
 
 def _generate_subforum(conn: sqlite3.Connection, env: Environment, output_dir: Path,
-                        root: str, sf) -> None:
-    slug = _slugify(sf["name"])
-    sf_dir = output_dir / "subforums" / slug
+                        root: str, sf, full_slug: str) -> None:
+    sf_dir = output_dir / "subforums" / Path(full_slug)
     threads_dir = sf_dir / "threads"
     threads_dir.mkdir(parents=True, exist_ok=True)
 
@@ -117,7 +144,7 @@ def _generate_subforum(conn: sqlite3.Connection, env: Environment, output_dir: P
                for t in page_threads]
         filename = "index.html" if page_num == 1 else f"index-{page_num}.html"
         (sf_dir / filename).write_text(
-            tmpl.render(subforum_name=sf["name"], subforum_slug=slug,
+            tmpl.render(subforum_name=sf["name"], subforum_slug=full_slug,
                         threads=ctx, page=page_num, total_pages=total_pages,
                         root_path=root),
             encoding="utf-8",
@@ -138,7 +165,7 @@ def _generate_subforum(conn: sqlite3.Connection, env: Environment, output_dir: P
                      for p in posts]
         (threads_dir / f"{t['canonical_id']}.html").write_text(
             thread_tmpl.render(thread_title=t["title"], subforum_name=sf["name"],
-                               subforum_slug=slug, posts=posts_ctx, root_path=root),
+                               subforum_slug=full_slug, posts=posts_ctx, root_path=root),
             encoding="utf-8",
         )
 

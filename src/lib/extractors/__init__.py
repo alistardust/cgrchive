@@ -18,25 +18,49 @@ _EXTRACTORS = {
 _FORUM_ID_RE = re.compile(r"[?&]f=(\d+)")
 
 
-def _extract_subforum(soup: BeautifulSoup) -> tuple[str | None, int | None]:
-    """Return (name, canonical_forum_id) for the thread's most-specific subforum.
+def _extract_subforum(soup: BeautifulSoup) -> tuple[str | None, int | None, str | None, int | None]:
+    """Return (name, canonical_forum_id, parent_name, parent_forum_id) for the thread's subforum.
 
     Reads the breadcrumb nav — every vBulletin thread page has forumdisplay.php
     links whose text is the subforum name.  The deepest non-markr link is the
-    thread's direct parent forum.
+    thread's direct parent forum; the second-deepest is its parent.
+
+    Collects unique forum IDs in breadcrumb order (first appearance), preferring
+    links that carry non-empty anchor text so we can build URL slugs.
     """
     links = [
         a for a in soup.find_all("a", href=True)
         if "forumdisplay" in a.get("href", "")
         and "markr" not in a.get("href", "")
     ]
-    if not links:
-        return None, None
-    deepest = links[-1]
-    name = deepest.get_text(strip=True) or None
-    m = _FORUM_ID_RE.search(deepest.get("href", ""))
-    fid = int(m.group(1)) if m else None
-    return name, fid
+
+    fid_order: list[int] = []
+    fid_to_name: dict[int, str | None] = {}
+    for a in links:
+        m = _FORUM_ID_RE.search(a.get("href", ""))
+        if not m:
+            continue
+        fid = int(m.group(1))
+        name = a.get_text(strip=True) or None
+        if fid not in fid_to_name:
+            fid_order.append(fid)
+            fid_to_name[fid] = name
+        elif name and not fid_to_name[fid]:
+            fid_to_name[fid] = name
+
+    if not fid_order:
+        return None, None, None, None
+
+    child_fid = fid_order[-1]
+    child_name = fid_to_name[child_fid]
+
+    if len(fid_order) >= 2:
+        parent_fid = fid_order[-2]
+        parent_name = fid_to_name[parent_fid]
+    else:
+        parent_fid, parent_name = None, None
+
+    return child_name, child_fid, parent_name, parent_fid
 
 
 def extract_page(html: str, source_url: str) -> tuple[ExtractedPage, str]:
@@ -54,5 +78,6 @@ def extract_page(html: str, source_url: str) -> tuple[ExtractedPage, str]:
     if extractor is None:
         return ExtractedPage(thread_title=""), platform
     page = extractor(soup, source_url)
-    page.subforum_name, page.subforum_canonical_id = _extract_subforum(soup)
+    page.subforum_name, page.subforum_canonical_id, \
+        page.parent_subforum_name, page.parent_subforum_canonical_id = _extract_subforum(soup)
     return page, platform

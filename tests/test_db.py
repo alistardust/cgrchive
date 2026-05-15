@@ -71,3 +71,29 @@ def test_get_or_create_subforum_deduplicates_across_50k_calls(tmp_db):
     ids = {get_or_create_subforum(tmp_db, "Journals", canonical_id=7) for _ in range(100)}
     assert len(ids) == 1
     assert tmp_db.execute("SELECT COUNT(*) FROM subforums WHERE canonical_id=7").fetchone()[0] == 1
+
+
+def test_get_or_create_subforum_stores_parent_info(tmp_db):
+    sf_id = get_or_create_subforum(
+        tmp_db, "A", canonical_id=357,
+        parent_canonical_id=347, parent_name="Journals",
+    )
+    row = tmp_db.execute(
+        "SELECT parent_canonical_id, parent_name FROM subforums WHERE id=?", (sf_id,)
+    ).fetchone()
+    assert row["parent_canonical_id"] == 347
+    assert row["parent_name"] == "Journals"
+
+
+def test_get_or_create_subforum_updates_parent_on_second_encounter(tmp_db):
+    """First parse of a subforum may lack parent info; a later parse should fill it in."""
+    sf_id = get_or_create_subforum(tmp_db, "A", canonical_id=357)
+    get_or_create_subforum(
+        tmp_db, "A", canonical_id=357,
+        parent_canonical_id=347, parent_name="Journals",
+    )
+    row = tmp_db.execute(
+        "SELECT parent_canonical_id, parent_name FROM subforums WHERE id=?", (sf_id,)
+    ).fetchone()
+    assert row["parent_canonical_id"] == 347
+    assert row["parent_name"] == "Journals"

@@ -19,10 +19,12 @@ CREATE TABLE IF NOT EXISTS snapshots (
 );
 
 CREATE TABLE IF NOT EXISTS subforums (
-    id           INTEGER PRIMARY KEY AUTOINCREMENT,
-    name         TEXT NOT NULL,
-    canonical_id INTEGER NOT NULL UNIQUE,
-    notes        TEXT
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    name                TEXT NOT NULL,
+    canonical_id        INTEGER NOT NULL UNIQUE,
+    parent_canonical_id INTEGER,
+    parent_name         TEXT,
+    notes               TEXT
 );
 
 CREATE TABLE IF NOT EXISTS users (
@@ -103,12 +105,25 @@ def insert_subforum(conn: sqlite3.Connection, name: str, canonical_id: int,
     return cur.lastrowid
 
 
-def get_or_create_subforum(conn: sqlite3.Connection, name: str, canonical_id: int) -> int:
-    """Return the subforums.id for (name, canonical_id), inserting if not present."""
+def get_or_create_subforum(conn: sqlite3.Connection, name: str, canonical_id: int,
+                            parent_canonical_id: int | None = None,
+                            parent_name: str | None = None) -> int:
+    """Return the subforums.id for (name, canonical_id), inserting if not present.
+
+    If parent_canonical_id is supplied and the row was previously inserted without
+    parent info, the parent fields are updated in-place.
+    """
     conn.execute(
-        "INSERT OR IGNORE INTO subforums (name, canonical_id) VALUES (?, ?)",
-        (name, canonical_id),
+        "INSERT OR IGNORE INTO subforums (name, canonical_id, parent_canonical_id, parent_name)"
+        " VALUES (?, ?, ?, ?)",
+        (name, canonical_id, parent_canonical_id, parent_name),
     )
+    if parent_canonical_id is not None:
+        conn.execute(
+            "UPDATE subforums SET parent_canonical_id=?, parent_name=?"
+            " WHERE canonical_id=? AND parent_canonical_id IS NULL",
+            (parent_canonical_id, parent_name, canonical_id),
+        )
     return conn.execute(
         "SELECT id FROM subforums WHERE canonical_id=?", (canonical_id,)
     ).fetchone()["id"]

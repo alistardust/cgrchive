@@ -14,7 +14,7 @@
       {% if post.posted_at %} · {{ post.posted_at }}{% endif %}
       {% if post.is_duplicate %} <em style="color:#999">[duplicate snapshot]</em>{% endif %}
     </div>
-    <div>{{ post.body_html | safe }}</div>
+    <div>{{ post.body_html | fix_wayback | safe }}</div>
   </div>
   {% endfor %}
 </article>
