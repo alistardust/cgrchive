@@ -42,6 +42,7 @@ def generate(
     db_path: Path = DB_PATH,
     output_dir: Path = OUTPUT_DIR,
     target: Literal["github-pages", "local"] = "github-pages",
+    base_path: str = "/",
 ) -> None:
     """Generate the full static site from the SQLite database.
 
@@ -49,10 +50,12 @@ def generate(
         db_path: Path to the SQLite database.
         output_dir: Root directory to write the site into.
         target: 'github-pages' uses root-relative paths; 'local' uses relative paths.
+        base_path: Root path prefix for all internal links (e.g. '/cgrchive/' for
+            a GitHub Pages project page). Must start and end with '/'.
     """
     env = Environment(loader=FileSystemLoader(str(TEMPLATES_DIR)), autoescape=True)
     env.filters["fix_wayback"] = _fix_wayback_links
-    root = "/" if target == "github-pages" else ""
+    root = base_path if target == "github-pages" else ""
 
     with get_connection(db_path) as conn:
         create_schema(conn)
@@ -174,9 +177,11 @@ def _generate_subforum(conn: sqlite3.Connection, env: Environment, output_dir: P
 @click.option("--db", type=click.Path(path_type=Path), default=DB_PATH, show_default=True)
 @click.option("--output", type=click.Path(path_type=Path), default=OUTPUT_DIR, show_default=True)
 @click.option("--target", type=click.Choice(["github-pages", "local"]), default="github-pages", show_default=True)
-def main(db: Path, output: Path, target: str) -> None:
+@click.option("--base-path", default="/", show_default=True,
+              help="Root path prefix for all internal links. Use '/repo-name/' for GitHub Pages project pages.")
+def main(db: Path, output: Path, target: str, base_path: str) -> None:
     """Phase 4: Generate static site from the SQLite database."""
-    generate(db_path=db, output_dir=output, target=target)
+    generate(db_path=db, output_dir=output, target=target, base_path=base_path)
 
 
 if __name__ == "__main__":
